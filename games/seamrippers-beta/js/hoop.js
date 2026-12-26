@@ -49,5 +49,9 @@
     preload(l) { (async () => { for (const n of l) await pic('art/sew/' + n + '.webp'); })(); }
   };
   if (TEST) { P = 0; el.remove(); return; }
+  // if the game cannot start, say why instead of leaving the needle still
+  const gl = () => { try { const c = document.createElement('canvas'); return !!c.getContext('webgl2'); } catch (e) { return false; } };
+  const fail = m => { if (!el.classList.contains('boot') || el.classList.contains('ask') || want > .1) return; say.textContent = gl() ? 'The game could not start. Reload the page to try again.' : 'This browser has no 3D graphics (WebGL 2) switched on, and the game needs them.'; };
+  addEventListener('error', e => { if (e.target === window || e.target?.tagName === 'SCRIPT') fail(); }, true); addEventListener('unhandledrejection', fail);
   addEventListener('resize', size); size(); requestAnimationFrame(spin);
 })();
