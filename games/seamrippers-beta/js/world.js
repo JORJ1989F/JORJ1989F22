@@ -62,9 +62,10 @@ export class World{
     const r={seg,L,loop:!!o.loop,name:o.name,k:o.kind||'metal',inn,inns:o.inns,pc:this.cur,id:this.rails.length,tag:o.tag,w:this.set}; this.rails.push(r);
     seg.forEach((s,j)=>{ const b={x:s.a.x+s.d.x*s.l,z:s.a.z+s.d.z*s.l}; const x0=Math.floor((Math.min(s.a.x,b.x)-1)/CELL),x1=Math.floor((Math.max(s.a.x,b.x)+1)/CELL),z0=Math.floor((Math.min(s.a.z,b.z)-1)/CELL),z1=Math.floor((Math.max(s.a.z,b.z)+1)/CELL);
       for(let x=x0;x<=x1;x++)for(let z=z0;z<=z1;z++){const k=x*4096+z;let l=this.rgrid.get(k);if(!l)this.rgrid.set(k,l=[]);l.push([r,j]);} }); return r; }
-  nearRail(p,maxd){ const l=this.rgrid.get(Math.floor(p.x/CELL)*4096+Math.floor(p.z/CELL)); if(!l)return null; let best=maxd,res=null;
+  nearRail(p,maxd,v){ const sp=v?v.length():0; const l=this.rgrid.get(Math.floor(p.x/CELL)*4096+Math.floor(p.z/CELL)); if(!l)return null; let best=maxd,res=null;
+    // given a direction of travel, a rail that runs the same way wins over one that crosses it
     for(const [r,j] of l){ if(r.w>=0&&r.w!==this.flip)continue; const s=r.seg[j]; const t=Math.max(0,Math.min(s.l,(p.x-s.a.x)*s.d.x+(p.y-s.a.y)*s.d.y+(p.z-s.a.z)*s.d.z)); const x=s.a.x+s.d.x*t,y=s.a.y+s.d.y*t,z=s.a.z+s.d.z*t; const dy=p.y-y; if(dy<-.75||dy>1.0)continue;
-      const d=Math.hypot(p.x-x,(p.y-y)*.6,p.z-z); if(d<best){best=d;res={r,j,s:s.s+t,d};} } return res; }
+      let d=Math.hypot(p.x-x,(p.y-y)*.6,p.z-z); if(d>=maxd)continue; if(sp>2)d+=.45*(1-Math.abs(v.x*s.d.x+v.y*s.d.y+v.z*s.d.z)/sp)*(r.inn||r.inns?0:1); if(d<best||!res){best=d;res={r,j,s:s.s+t,d};} } return res; }
   // --- shapes
   tube(pts,r,o={}){ const m=o.m||'steel',N=o.n||10; for(let i=0;i<pts.length-1;i++){ const a=this.P(...pts[i]),b=this.P(...pts[i+1]); const d=new V().subVectors(b,a).normalize(); const s=Math.abs(d.y)>.9?new V(1,0,0):new V(0,1,0); const u=new V().crossVectors(d,s).normalize(),w=new V().crossVectors(d,u); const L=a.distanceTo(b); let prev=null;
       const rr=Array.isArray(r)?r:[r,r]; for(let k=0;k<=N;k++){const t=k/N*Math.PI*2,n=u.clone().multiplyScalar(Math.cos(t)).addScaledVector(w,Math.sin(t)); const A=a.clone().addScaledVector(n,rr[0]),B=b.clone().addScaledVector(n,rr[1]); const cur={A,B,n,u:t*rr[0]}; if(prev)this.poly([prev.A,A,B,prev.B],[prev.n,n,n,prev.n],{m,c:o.c,solid:false,uv:[[prev.u,0],[cur.u,0],[cur.u,L],[prev.u,L]]}); prev=cur;}
