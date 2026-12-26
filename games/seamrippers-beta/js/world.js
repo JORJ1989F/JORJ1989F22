@@ -18,7 +18,7 @@ export class World{
     this.M=new THREE.Matrix4(); this.pieces=[]; this.cur=-1; this.gaps=[]; this.items=[]; this.movers=[]; this.lights=[]; this.spawns=[]; this.glow=[]; this.kill=-12; this.surf=0; this.keys=[]; this.extra=[]; this.cams=[]; this.belts=[]; this.bumps=[]; this.fans=[]; this.turns=[]; this.tops=[]; this.grav=1; this.flip=0; this.set=-1; this.cloths=[]; this.spins=[]; this.lawn=[]; this.wetK=0; this.wx=0; this.wz=0; this.rec=[]; this.leaves=[]; }
   note(k,a){ this.rec.push({k,a,M:this.M.clone(),w:this.set}); }
   // a tree crown or a bush: a dark heart with real leaves round it
-  leafy(x,y,z,rx,ry,rz,o={}){ const {c,n,k,size,dens,...q}=o; this.ell(x,y,z,rx*.74,ry*.74,rz*.74,{m:'turf',c:new THREE.Color(c===undefined?0x9ac060:c).multiplyScalar(.62).getHex(),n:n||12,...q,m:'turf'}); this.leaves.push({p:this.P(x,y,z),r:[rx,ry,rz],c:c===undefined?0x9ac060:c,size:size||.5,dens:dens||1,w:this.set}); }
+  leafy(x,y,z,rx,ry,rz,o={}){ const {c,n,k,size,dens,...q}=o; this.ell(x,y,z,rx*.60,ry*.60,rz*.60,{m:'turf',c:new THREE.Color(c===undefined?0x9ac060:c).multiplyScalar(.34).getHex(),n:n||12,...q,m:'turf'}); this.leaves.push({p:this.P(x,y,z),r:[rx,ry,rz],c:c===undefined?0x9ac060:c,size:size||.5,dens:dens||1,w:this.set,card:o.card}); }
   // --- transforms
   at(x,y,z,ry,fn){ const s=this.M; this.M=s.clone().multiply(new THREE.Matrix4().makeRotationY(ry||0).setPosition(x,y,z)); fn(); this.M=s; }
   P(x,y,z){ return new V(x,y,z).applyMatrix4(this.M); }
