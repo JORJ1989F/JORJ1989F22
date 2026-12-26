@@ -34,7 +34,7 @@ function wear(x,w,h,k){ const r=rng(((w*7+h*13)|0)+5); for(let i=0;i<220*k;i++){
 export function disc(b,x,y,z0,z1,r,o={}){ const n=o.n||28; b.tube([[x,y,z0],[x,y,z1]],r,{...o,n,caps:false}); const p=[]; for(let i=0;i<n;i++){const a=(i+.5*(n===6))/n*2*PI+(n===6?0:0);p.push(b.P(x+Math.cos(i/n*2*PI+(o.t||0))*r,y+Math.sin(i/n*2*PI+(o.t||0))*r,z1));} b.poly(p,b.D(0,0,1),{m:o.m,c:o.c}); }
 // ------------------------------------------------------------------ the kit
 export class Kit{
-  constructor(def,w,lvl=2){ this.def=def;this.w=w;this.lvl=lvl;this.d=new World();this.c=new World();this.d.visual=this.c.visual=true;this.b=this.d;this.signs=[];this.bits=[];this.screws=[];this.r=rng(hash(def.id));this.vol=1;this.gobo=null;this.sunk=0;this.ry=0;this.room=w.rec.find(q=>q.k==='walls')?.a; }
+  constructor(def,w,lvl=2){ this.def=def;this.w=w;this.lvl=lvl;this.d=new World();this.c=new World();this.d.visual=this.c.visual=true;this.b=this.d;this.signs=[];this.bits=[];this.screws=[];this.life=[];this.loops=[];this.swings=[];this.r=rng(hash(def.id));this.vol=1;this.gobo=null;this.sunk=0;this.ry=0;this.room=w.rec.find(q=>q.k==='walls')?.a; }
   R(a,b){ return a+(b-a)*this.r(); } pick(l){ return l[Math.min(l.length-1,this.r()*l.length|0)]; }
   // things drawn inside do not block the sun
   soft(fn){ const o=this.b;this.b=this.c;fn(this.c);this.b=o; }

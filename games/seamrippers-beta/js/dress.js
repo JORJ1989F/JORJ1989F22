@@ -1,5 +1,6 @@
 // How each map is dressed. One entry per map; the tools are in kit.js.
 import { Kit,Q,PI,art,disc } from './kit.js';
+import { dress2 } from './dress2.js';
 const C5=[0xe8486f,0x3a8ad8,0xf2b632,0x3fae7a,0x9a5fd0], FALL=[0xb8602a,0xd89a3a,0x8a3a22,0xc8b04a], WARM=[0xffd890,0xffb860,0xfff0c8];
 const DRESS={
 attic(k){ const w={m:'attic',c:0xb8a898}; k.gobo={x:7.5,w:.7,y:7.5}; k.vol=1.5; k.skirt(.6,w);
@@ -126,4 +127,4 @@ fair(k){ k.vol=1.8; const b=k.b,S=[0xe8486f,0xfff2dc]; for(let i=0;i<6;i++){cons
 cupboard(k){ k.gobo={x:300,w:.1,y:4.6,h:1.5}; k.vol=1.5; const w={m:'birch',c:0xf0d0a0}; k.skirt(1,w); for(let i=0;i<4;i++)k.wall(i,(b,l)=>{ for(const y of [10,14.6,19.2]){ k.shelf(0,y,l-3,['rolls','boxes','rolls','boxes','jars'],{m:'birch',c:0xf0d0a0,d:2.4,cols:[0xe87a6a,0xf4e8d0,0x5a9ab0,0xf2c26a,0x8ab08a,0xf4c0c8]}); } for(let q=0;q<5;q++)k.bar(-l/2+4+q*(l-8)/4,8.8,.5,14,0,2.6,w); if(i%2===0)k.pipes(8,-l/2+2,l/2-2,{n:2,gap:.7}); });
   for(const x of [-16,16])k.pendant(x,17,10,25.6,{r:1.6,c:0xe87a4a,k:7}); k.litter('thread',160,[0xf6eedd,...C5],{edge:0});k.litter('button',80,C5);k.litter('petal',200,[0x9a7ac8,0xb89ad8],{edge:0});k.litter('twig',40,[0x8a9a5a]); },
 };
-export function dress(def,w,lv){ const k=new Kit(def,w,lv); k.auto(); if(DRESS[def.id])DRESS[def.id](k,w,def); return k; }
+export function dress(def,w,lv){ const k=new Kit(def,w,lv); k.auto(); if(DRESS[def.id])DRESS[def.id](k,w,def); dress2(k,w,def); return k; }
