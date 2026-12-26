@@ -1,6 +1,6 @@
 {
-  "name": "Seamrippers",
-  "short_name": "Seamrippers",
+  "name": "Seamrippers Beta",
+  "short_name": "Seamrippers Beta",
   "start_url": "./index.html",
   "scope": "./",
   "display": "fullscreen",

@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { Mountain,LOOKS,merge,tint,PAL } from './mountain.js';
 import { noise } from './course.js';
 import { palmGeo,cypressGeo,roundGeo,rockMat } from '../flora.js';
-import { photo } from '../tex.js';
+import { lay } from '../tex.js';
 const V=THREE.Vector3,Q=THREE.Quaternion; const clamp=(x,a,b)=>x<a?a:x>b?b:x,sm=x=>{x=clamp(x,0,1);return x*x*(3-2*x);};
 Object.assign(LOOKS,{
   coast:{sun:[-.5,.62,.45],sunC:0xfff0d0,sunI:3.3,hemi:[0x8ab8ec,0x8a865c,.85],fog:[0x9fcbe6,170,980],dome:[0x1a62c0,0x62a8e8,0xcfe6f4],cloud:.45,exp:1.0,grade:[1.03,1.0,.98],tree:[0x3f7a34,0x7aa84a],dust:0xd8c8a0,mark:0x1a1a1e,hills:[0x5a8a4a,0x86a85a]},
@@ -21,7 +21,7 @@ export class Street extends Mountain{
   W(s){ const k=Math.floor((s+100)/260),had=this.worlds.get(k); const w=super.W(s); if(!had){ for(const n of ['box','ell','tube','cyl','lathe','poly']){ const f=w[n].bind(w); w[n]=(...a)=>{ const o=a[a.length-1]; const z=o&&this.swap?.[o.m]; if(z){a[a.length-1]={...o,m:z[0],c:z[1]};return f(...a);} if(o&&SKIP[o.m])return; return f(...a); }; } } return w; }
   sign(b,i,...a){ super.sign(b,i>2?16+(i*5+(this.sgn=(this.sgn||0)+1))%16:i,...a); }
   // ---- the ground: one shader, six kinds of road
-  snowMat(){ if(this.smat)return this.smat; const T=this.tex,a=T.get('concrete'),s=this.look,vg=VERGE[this.def.road]; const m=new THREE.MeshStandardMaterial({map:a.map,normalMap:a.normalMap,roughness:.85,metalness:0,vertexColors:true}); m.normalScale.set(.35,.35); m.envMapIntensity=.7; const col=h=>({value:new THREE.Color(h)}); const U={uRd:{value:this.def.road},uA:col(vg[0]),uB:col(vg[1]),uE:col(vg[2]),uKb:{value:vg[3]},uWl:{value:vg[4]},uL:{value:this.c.L},uNt:{value:s.night?1:0},tAs:{value:null},tAn:{value:null},tGr:{value:null},tGn:{value:null},tCl:{value:null},tCn:{value:null},tSt:{value:null},tSn:{value:null}}; for(const [n,c,q] of [['asphalt','tAs','tAn'],['grass','tGr','tGn'],['cliff','tCl','tCn'],['conc','tSt','tSn']])photo(n,this.lv<1).p.then(e=>{U[c].value=e.c;U[q].value=e.n;});
+  snowMat(){ if(this.smat)return this.smat; const T=this.tex,a=T.get('concrete'),s=this.look,vg=VERGE[this.def.road]; const m=new THREE.MeshStandardMaterial({map:a.map,normalMap:a.normalMap,roughness:.85,metalness:0,vertexColors:true}); m.normalScale.set(.35,.35); m.envMapIntensity=.7; const col=h=>({value:new THREE.Color(h)}); const U={uRd:{value:this.def.road},uA:col(vg[0]),uB:col(vg[1]),uE:col(vg[2]),uKb:{value:vg[3]},uWl:{value:vg[4]},uL:{value:this.c.L},uNt:{value:s.night?1:0},tAs:{value:null},tAn:{value:null},tGr:{value:null},tGn:{value:null},tCl:{value:null},tCn:{value:null},tSt:{value:null},tSn:{value:null}}; for(const [n,c,q] of [['asphalt','tAs','tAn'],['grass','tGr','tGn'],['cliff','tCl','tCn'],['conc','tSt','tSn']])lay(n,this.lv<1,(a,b)=>{U[c].value=a;U[q].value=b;});
     m.onBeforeCompile=z=>{ Object.assign(z.uniforms,U); z.vertexShader='attribute vec4 aK;varying vec4 vK;varying vec3 vWp,vWn;\n'+z.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n vK=aK;vWp=position;vWn=normal;'); z.fragmentShader=`varying vec4 vK;varying vec3 vWp,vWn;uniform float uRd,uKb,uWl,uL,uNt;uniform vec3 uA,uB,uE;
 float sh1(vec3 p){p=fract(p*.1031);p+=dot(p,p.yzx+33.33);return fract((p.x+p.y)*p.z);}float sn2(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(sh1(vec3(i,1.)),sh1(vec3(i+vec2(1,0),1.)),f.x),mix(sh1(vec3(i+vec2(0,1),1.)),sh1(vec3(i+vec2(1,1),1.)),f.x),f.y);}
 float ln(float x,float p,float w){return 1.-smoothstep(w*.5,w,abs(fract(x/p+.5)-.5)*p);}

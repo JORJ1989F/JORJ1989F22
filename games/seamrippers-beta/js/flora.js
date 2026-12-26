@@ -1,7 +1,7 @@
 // Things that grow, and stones. Real leaf pictures on bent cards, photographed bark, and rock split along flat faces.
 // Produced by Jack Orville Rose Jr
 import * as THREE from 'three';
-import { picture,photo } from './tex.js';
+import { picture,photo,lay } from './tex.js';
 const V=THREE.Vector3; const rnd=s=>()=>{s=(s*16807)%2147483647;return s/2147483647;}; const cl=(x,a,b)=>x<a?a:x>b?b:x;
 const one=a=>{const t=new THREE.DataTexture(new Uint8Array(a),1,1);t.needsUpdate=true;return t;}; const CARD={},W1=one([255,255,255,255]),N1=one([128,128,255,255]),R1=one([150,0,0,255]);
 // a leaf picture: red is how light it is, green marks a second colour, blue marks the twig, and the shape is in alpha
@@ -52,7 +52,7 @@ export function crowns(L,k=1){ const by={}; for(const g of L){ const key=g.needl
 const RK={}; export function stoneGeo(sd,hi){ const k=sd+'/'+hi; if(RK[k])return RK[k].clone(); const r=rnd(sd*313+17),pl=[]; for(let i=0;i<15;i++){const y=1-2*(i+.5)/15,q=Math.sqrt(1-y*y),t=i*2.39996+r()*1.2;pl.push([new V(Math.cos(t)*q+(r()-.5)*.5,y+(r()-.5)*.5,Math.sin(t)*q+(r()-.5)*.5).normalize(),.66+.40*r()]);} const g=new THREE.IcosahedronGeometry(1,hi?9:3),p=g.attributes.position,d=new V(); const nz=(x,y,z)=>Math.sin(x*3.1+sd)*Math.sin(y*2.7+sd*2)*Math.sin(z*3.3)+.5*Math.sin(x*7.3+y*4.1)*Math.sin(z*6.7+sd); for(let i=0;i<p.count;i++){ d.fromBufferAttribute(p,i).normalize(); let s=0; for(const [n,h] of pl){const q=d.dot(n);if(q>.02)s+=Math.pow(q/h,14);} let R=Math.pow(s,-1/14); R*=1+.045*nz(d.x*R*1.6,d.y*R*1.6,d.z*R*1.6)+.014*nz(d.x*6,d.y*6,d.z*6); p.setXYZ(i,d.x*R*1.12,Math.max(-.5,d.y*R*.86),d.z*R); } g.computeVertexNormals(); const G=mergeVerts(g); return RK[k]=G; }
 function mergeVerts(g){ const p=g.attributes.position,m=new Map(),ix=[],P=[],N=[]; for(let i=0;i<p.count;i++){const k=Math.round(p.getX(i)*2e3)+','+Math.round(p.getY(i)*2e3)+','+Math.round(p.getZ(i)*2e3);let j=m.get(k);if(j===undefined){j=P.length/3;m.set(k,j);P.push(p.getX(i),p.getY(i),p.getZ(i));}ix.push(j);} const G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.Float32BufferAttribute(P,3));G.setIndex(ix);G.computeVertexNormals();return G; }
 // photographed rock from three sides, with whatever has settled on top of it: snow, moss or nothing
-export function rockMat(o={}){ const m=new THREE.MeshStandardMaterial({color:o.tint??0xffffff,roughness:.9,metalness:0}),U={tC:{value:W1},tN:{value:N1},tT:{value:W1},uTop:{value:new THREE.Vector4(o.top||0,o.kind==='snow'?1:0,o.scale||.32,o.at??.55)},uTc:{value:new THREE.Color(o.topTint??0xffffff)},uMe:{value:new V(1,1,1)}}; photo(o.name||'rockg',o.small).p.then(e=>{if(e.c)U.tC.value=e.c;if(e.n)U.tN.value=e.n;}); if(o.kind==='moss')photo('moss',o.small).p.then(e=>{if(e.c)U.tT.value=e.c;});
+export function rockMat(o={}){ const m=new THREE.MeshStandardMaterial({color:o.tint??0xffffff,roughness:.9,metalness:0}),U={tC:{value:W1},tN:{value:N1},tT:{value:W1},uTop:{value:new THREE.Vector4(o.top||0,o.kind==='snow'?1:0,o.scale||.32,o.at??.55)},uTc:{value:new THREE.Color(o.topTint??0xffffff)},uMe:{value:new V(1,1,1)}}; lay(o.name||'rockg',o.small,(a,b)=>{U.tC.value=a;U.tN.value=b;}); if(o.kind==='moss')lay('moss',o.small,a=>{U.tT.value=a;});
   m.onBeforeCompile=s=>{ Object.assign(s.uniforms,U); s.vertexShader='varying vec3 vWq,vWm;\n'+s.vertexShader.replace('#include <project_vertex>',`#include <project_vertex>
  { vec4 wq=vec4(transformed,1.);vec3 wm=objectNormal;
  #ifdef USE_INSTANCING
