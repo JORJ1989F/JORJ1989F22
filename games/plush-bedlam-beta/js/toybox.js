@@ -6,7 +6,7 @@ const H=Snd.hit,G=Snd.grunt,M=Snd.mat;
 Object.assign(Snd,{
  squeak(k=1,p=1){if(!this.ok())return;const A=this.A,t=A.currentTime,n=Math.random()<.35?2:1;for(let i=0;i<n;i++){const o=A.createOscillator(),v=A.createGain(),b=A.createBiquadFilter(),q=t+i*.13,f=(760+Math.random()*320)*p;o.type='triangle';o.frequency.setValueAtTime(f*.72,q);o.frequency.exponentialRampToValueAtTime(f*1.35,q+.05);o.frequency.exponentialRampToValueAtTime(f*.82,q+.13);b.type='bandpass';b.frequency.value=f*1.5;b.Q.value=2.4;v.gain.setValueAtTime(.0001,q);v.gain.linearRampToValueAtTime(.34*k,q+.018);v.gain.exponentialRampToValueAtTime(.001,q+.15);o.connect(b).connect(v).connect(this.fx);o.start(q);o.stop(q+.17);this.noise(q,.10,'bandpass',2400*p,3,.10*k)}},
  fwump(k=1){if(!this.ok())return;const t=this.A.currentTime;this.noise(t,.16,'lowpass',520,.6,1.0*k);this.noise(t+.01,.22,'bandpass',300,.8,.6*k,null,140);this.tone(t,.14,120,52,.5*k)},
- hit(k=1){if(!this.ok())return;H.call(this,k*.42);this.fwump(k*.9);if(Math.random()<.30)this.squeak(.5+.3*Math.min(1,k),.9+Math.random()*.4)},
+ hit(k=1){window.Rumble&&Rumble.sfx(k>.8?'crash':'hit');if(!this.ok())return;H.call(this,k*.42);this.fwump(k*.9);if(Math.random()<.30)this.squeak(.5+.3*Math.min(1,k),.9+Math.random()*.4)},
  mat(k=1,ring=true){M.call(this,k*.7,ring);this.fwump(k)},
  grunt(fem){this.squeak(.9,fem?1.25:.85+Math.random()*.2)}});
 /* ---------- stuffing ---------- */
