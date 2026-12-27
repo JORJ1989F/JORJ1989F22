@@ -44,7 +44,7 @@ void main(){ gl_FragColor=vec4(0.); float a=1.-textureLod(t,v,0.).a; if(a<.025)r
     // dusty air: march towards each pixel and ask the sun's shadow picture whether that bit of air is lit
     this.fVo=new Fx('\n#include <packing>\n'+VP+`uniform sampler2D sm;uniform mat4 iv,sx;uniform vec3 co,sd;uniform float tm,fr;
 void main(){vec3 p=vp(v);float L=min(length(p),64.);vec3 wr=normalize((iv*vec4(p,0.)).xyz),o=iv[3].xyz;float j=ign(gl_FragCoord.xy+fr*5.588238),s=0.,a0=0.;
- for(int i=0;i<16;i++){float t=(float(i)+j)/16.;t=L*t*sqrt(t);vec3 w=o+wr*t;vec4 c=sx*vec4(w,1.);c.xyz/=c.w;float li=1.;if(c.x>0.&&c.y>0.&&c.x<1.&&c.y<1.&&c.z<1.)li=step(c.z-.0012,unpackRGBAToDepth(textureLod(sm,c.xy,0.)));float n=.72+.28*sin(w.x*.31+tm*.16+sin(w.z*.27-tm*.11)*1.7)*sin(w.y*.42-tm*.09+w.z*.13);s+=li*n*(t-a0);a0=t;}
+ for(int i=0;i<10;i++){float t=(float(i)+j)/10.;t=L*t*sqrt(t);vec3 w=o+wr*t;vec4 c=sx*vec4(w,1.);c.xyz/=c.w;float li=1.;if(c.x>0.&&c.y>0.&&c.x<1.&&c.y<1.&&c.z<1.)li=step(c.z-.0012,unpackRGBAToDepth(textureLod(sm,c.xy,0.)));float n=.72+.28*sin(w.x*.31+tm*.16+sin(w.z*.27-tm*.11)*1.7)*sin(w.y*.42-tm*.09+w.z*.13);s+=li*n*(t-a0);a0=t;}
  gl_FragColor=vec4(co*s*(.30+.85*pow(max(0.,dot(wr,sd)*.5+.5),5.)),1.);}`,{d:T(),sm:T(),pi:M(),pm:M(),iv:M(),sx:M(),co:{value:new THREE.Color()},sd:{value:new THREE.Vector3()},tm:{value:0},fr:{value:0}});
     this.fGb=new Fx(`uniform sampler2D t;uniform vec2 px;void main(){vec3 s=textureLod(t,v,0.).rgb*2.;for(int i=0;i<8;i++){float a=float(i)*.7854+.3;s+=textureLod(t,v+vec2(cos(a),sin(a))*px*(i%2==0?1.5:3.2),0.).rgb;}gl_FragColor=vec4(s*.1,1.);}`,{t:T(),px:V2()});
     // light streaming past things that stand in front of the sun or a bright window
@@ -80,14 +80,23 @@ void main(){vec2 q=v*iz+jt;ivec2 b=ivec2(floor(q)),mx=ivec2(iz)-1;vec2 f=q-vec2(
 #ifdef STILL
  gl_FragColor=vec4(cur,.0625);
 #else
+ #ifdef CROSS
+ float z=texelFetch(d,clamp(b,ivec2(0),mx),0).r,al=az;
+ #else
  float z=1.;ivec2 zb=b;
  for(int i=0;i<5;i++){ivec2 o=i==0?ivec2(0):i==1?ivec2(-1,-1):i==2?ivec2(1,-1):i==3?ivec2(-1,1):ivec2(1,1);ivec2 n=clamp(b+o,ivec2(0),mx);float e=texelFetch(d,n,0).r;if(e<z){z=e;zb=n;}}
- float al=texelFetch(c,zb,0).a;int id=al>1.99?min(int(floor(al+.01))-1,${MV-1}):0;
+ float al=texelFetch(c,zb,0).a;
+ #endif
+ int id=al>1.99?min(int(floor(al+.01))-1,${MV-1}):0;
  vec4 pc=M[id]*vec4(v*2.-1.,z*2.-1.,1.);vec2 u=pc.xy/pc.w*.5+.5;vec2 mo=(u-v)*oz;
  if(rs>.5||u.x<0.||u.y<0.||u.x>1.||u.y>1.||pc.w<=0.){gl_FragColor=vec4(cur,.0625);return;}
+ #ifdef CROSS
+ vec4 H=textureLod(h,u,0.);float hn=H.a;vec3 hc=H.rgb;
+ #else
  // a sharp reading of the old picture (nine samples folded into five)
  vec2 sp=u*oz,t1=floor(sp-.5)+.5,ff=sp-t1,w0=ff*(-.5+ff*(1.-.5*ff)),w1=1.+ff*ff*(-2.5+1.5*ff),w2=ff*(.5+ff*(2.-1.5*ff)),w3=ff*ff*(-.5+.5*ff),w12=w1+w2,t0=(t1-1.)/oz,t3=(t1+2.)/oz,t12=(t1+w2/w12)/oz;
  vec4 H=textureLod(h,vec2(t12.x,t12.y),0.);float hn=H.a,c0=w12.x*w12.y,cx=w0.x*w12.y,cX=w3.x*w12.y,cy=w12.x*w0.y,cY=w12.x*w3.y;vec3 hc=(H.rgb*c0+textureLod(h,vec2(t0.x,t12.y),0.).rgb*cx+textureLod(h,vec2(t3.x,t12.y),0.).rgb*cX+textureLod(h,vec2(t12.x,t0.y),0.).rgb*cy+textureLod(h,vec2(t12.x,t3.y),0.).rgb*cY)/(c0+cx+cX+cy+cY);
+ #endif
  m1/=wn;vec3 sg=sqrt(max(m2/wn-m1*m1,vec3(0.)));float mv=length(mo);float gm=mix(1.6,1.0,smoothstep(.5,12.,mv));vec3 A=max(lo,m1-sg*gm)-.002,B=min(hi,m1+sg*gm)+.002;
  vec3 cc=clamp(hc,A,B);float out1=length(cc-hc);
  float N=min(hn*16.,15.)*(1.-smoothstep(.05,.35,out1)*.75);float cf=clamp(bw*1.05,.12,1.);if(id>0)N=min(N,5.);float k=max(cf/(N*cf+1.),mix(.055,.13,smoothstep(1.,24.,mv))*cf);if(id==0&&al>1.02&&al<1.99)k=max(k,.5);
