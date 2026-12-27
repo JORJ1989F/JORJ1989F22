@@ -1,4 +1,6 @@
 // Trick tables. d = direction key: '' u d l r ul ur dl dr
+import { CAST,GROUPS,MOVES } from './cast/index.js';
+export { PICS } from './cast/index.js';
 export const FLIPS={
   '':{n:'Kickflip',p:100,t:.42,roll:1}, l:{n:'Kickflip',p:100,t:.42,roll:1}, r:{n:'Heelflip',p:100,t:.42,roll:-1},
   u:{n:'Impossible',p:180,t:.52,pitch:1}, d:{n:'Pop shove-it',p:100,t:.4,yaw:.5}, dl:{n:'360 flip',p:250,t:.58,roll:1,yaw:1},
@@ -72,3 +74,6 @@ export const SIG={
   thread:sg('Loose thread','Rocking chair',{p:920,body:[0,3,0],yaw:1,hip:.22,lean:0,arms:[[1.3,0,0],[-.7,0,0]],s:-1,cork:1.1,tw:3},{pitch:-.26,hip:.1,lean:-.5,arms:[[-.3,1.0,.9],[-.3,1.0,.9]]}),
   moth:sg('Moth to a flame','Dust off',{p:930,body:[0,1,1],roll:-1,hip:.27,lean:-.1,flap:1,arms:[[.9,.1,.1],[.9,.1,.1]],s:1,cork:1.3,tw:2},{yaw:.4,pitch:.2,hip:.22,lean:.2,flap:1,arms:[[.8,.1,.1],[.8,.1,.1]]}),
   carrot:sg('Head over heels','Meltdown',{p:900,body:[1,0,0],hip:.2,lean:.2,arms:[[1.2,0,0],[-1,0,0]],s:1,cork:0,tw:1},{hip:.04,lean:.6,arms:[[-.7,.2,0],[-.7,.2,0]]})};
+// ---- everybody else: the big cast lives in cast/, and joins the first crew here
+export const CREW=PLUSH.length; PLUSH.push(...CAST); Object.assign(SIG,MOVES);
+export const CASTS=[{id:'crew',n:'The first crew',l:PLUSH.slice(0,CREW).map(p=>p.id)},...GROUPS];

@@ -304,3 +304,27 @@ body.g5{--denim:#b3283a;--cherry:#1d4f8f;--tape:#ffe9c4;--ink:#22304c;--label:#f
 @media(max-height:480px){#hp-tag{padding:8px 24px;font-size:15px}#hp-nine{font-size:20px;margin:0}}
 @media(max-aspect-ratio:1/1){.nine~.hver{display:none}}
 @media(min-height:481px) and (max-height:700px){.logo h1{font-size:min(9.4vw,8.4vh)}.logo{top:3vh}}
+
+/* ---- the toy shelf: every rider in the cast, to look through or search */
+.pick{min-height:clamp(64px,8.4vh,104px)}.pick h2{text-align:center;text-wrap:balance}.pick h2.mid2{font-size:clamp(25px,2.7vw,40px)}.panel .pick h2.long{font-size:clamp(21px,2.05vw,31px);line-height:1.06}
+.pick+.row{margin-top:calc(clamp(10px,1.8vh,20px)*-.45);align-items:center;gap:10px}.pick+.row .note{margin-left:auto;font-variant-numeric:tabular-nums}
+.shelf{width:min(900px,64vw);gap:14px;scroll-padding:150px 0 30px}.panel.shelf::before{width:calc(min(900px,64vw) - 24px)}
+.shead{position:sticky;top:calc(clamp(26px,5vh,54px)*-1);z-index:3;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px 14px;align-items:center;background:linear-gradient(var(--denim) 88%,#0000);padding:16px 0 18px;margin:-16px 0 -10px}
+.find{grid-column:1/-1;display:flex;gap:10px}.find input{flex:1;font-size:18px}.find .btn{white-space:nowrap}
+.shelf h3{font:400 clamp(20px,1.9vw,28px)/1.1 var(--d);margin:22px 0 10px}.shelf h3:first-child{margin-top:0}
+.toys{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:12px}
+.toy{display:grid;align-content:start;justify-items:center;gap:2px;padding:6px 6px 9px;border-radius:8px;background:var(--label);color:var(--ink);text-align:center;box-shadow:0 3px 0 #0b1630;transition:transform .12s}
+.toy i{display:grid;place-items:center;width:100%;aspect-ratio:1;border-radius:5px;background:#c9d6ea no-repeat;margin-bottom:5px;font:400 44px/1 var(--d);font-style:normal;color:#fff}
+.toy b{font:400 15px/1.12 var(--d);text-wrap:balance;overflow-wrap:anywhere}.toy small{font:600 12px/1.25 var(--b);opacity:.78;text-wrap:balance}
+.toy:hover,.toy:focus{background:var(--cherry);color:#fff;outline:0;transform:translateY(-3px)}.toy.on{outline:4px solid var(--tape);outline-offset:0}
+.toy:active{transform:translateY(2px);box-shadow:none}.toy.lock i{background:#5b6b8d}.toy.lock b{opacity:.75}
+.g3 .toy{box-shadow:0 3px 0 #9fb0d0,0 0 0 1px #c3cfe4}.g4 .toy{box-shadow:0 3px 0 #b98408,0 0 0 1px #d8a21a}
+@media(max-width:820px),(orientation:portrait){.shelf{width:100%;top:0;scroll-padding-top:170px}.panel.shelf::before{width:calc(100% - 24px);top:calc(12px + var(--st))}.shead{top:-26px;padding-top:calc(14px + var(--st))}.shelf>.chips{flex:none;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -6px;padding:2px 6px 6px}.shelf>.chips::-webkit-scrollbar{display:none}.shelf>.chips .btn{flex:none}.toys{grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:9px}.toy b{font-size:14px}.pick{min-height:58px}.shead h2{padding-left:26px}.go .who.long{display:none}}
+@media(max-height:560px) and (orientation:landscape){.shelf{width:min(680px,74vw);gap:8px}.panel.shelf::before{width:calc(min(680px,74vw) - 24px)}.shead{padding:8px 0;margin:-8px 0 -4px}.shelf>.chips{flex:none;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.shelf>.chips .btn{flex:none}.toys{grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}.pick{min-height:52px}.go .who.long{display:none}}
+/* ---- the one-third view: the game in the middle of the page on a third of it, stitched onto denim. The score and messages come in with it; the touch buttons stay out at the edges */
+body.third{background:repeating-linear-gradient(45deg,#ffffff0b 0 2px,#0000 2px 4px),repeating-linear-gradient(-45deg,#0000000f 0 2px,#0000 2px 5px),#16284e}
+.third #c{inset:auto;left:21.13%;top:21.13%;width:57.74%;height:57.74%;border-radius:6px;outline:2px dashed var(--tape);outline-offset:9px;box-shadow:0 0 0 5px #0d1a36,0 18px 50px #0009}
+.third #hud{left:21.13%!important;top:21.13%!important;right:auto!important;bottom:auto;width:57.74%;height:57.74%;--u:clamp(7px,calc((1.02vmin + .28vw)*.66),16px)}
+@media(orientation:portrait){.third #hud{--u:5.6px}}
+.third #split{left:21.13%;right:21.13%;height:6px;margin-top:-3px}.third #split.v{left:50%;right:auto;top:21.13%;bottom:21.13%;height:auto;margin-top:0}
+.third #toast{top:max(9%,var(--st))}.third .tip{font-size:max(12px,calc(var(--u)*1.25))}.third .sn-m i,.third .sn-sec{font-size:max(12px,calc(var(--u)*1.4))}
