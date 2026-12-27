@@ -1,7 +1,7 @@
 // What a slope looks like: the snow itself, forest, rock, villages, lifts, crowds and the peaks behind.
 import * as THREE from 'three';
 import { World } from '../world.js';
-import { lean,probe,shadowMap,light } from '../lean.js';
+import { lean,probe,shadowMap,light,letGo } from '../lean.js';
 import { skyDome,halos } from '../render.js';
 import { rng } from '../kit.js';
 import { Stage } from '../stage.js';
@@ -157,7 +157,7 @@ void main(){ vec3 n=normalize(vN); vec3 w=pow(abs(n),vec3(3.));w/=w.x+w.y+w.z; v
   focus(p){ this.lit(); const t=this.sun.target.position,st=this.E*2/this.sun.shadow.mapSize.x*4; t.set(Math.round(p.x/st)*st,p.y,Math.round(p.z/st)*st); this.sun.position.copy(t).addScaledVector(this.sd,110); this.sun.target.updateMatrixWorld(); const f=this.far; if(f&&(!this.fp||this.fp.distanceTo(p)>34)){ this.fp=p.clone(); f.target.position.copy(p); f.position.copy(p).addScaledVector(this.sd,300); f.target.updateMatrixWorld(); f.shadow.needsUpdate=true; } }
   update(dt,cam,s){ this.t+=dt; breeze.value+=dt*(this.look.blow?2.6:1.1); gale.value=this.look.blow?1:.4; sunU.value.copy(this.sd); sunC.value.copy(this.sun.color).multiplyScalar(this.sun.intensity); if(this.fm)for(const [im,c] of this.fm){const d=c.distanceTo(cam.position);im.visible=d<190;im.castShadow=this.lv>1&&d<70;} if(this.st)this.st.value=this.t; if(this.fg){ let any=0; for(const f of this.fg)if(f.t>0){f.t=Math.max(0,f.t-dt);any=1;f.dirty=1;} if(any)this.setFlags(1); } const p=cam.position; if(this.hero){ this.hero.position.copy(p).addScaledVector(cam.getWorldDirection(new V()),1.2); this.hero.position.y+=1.1; } this.dome.position.copy(p); if(this.au){this.au.position.set(p.x,p.y-60,p.z);this.au.material.uniforms.t.value=this.t;} this.pk.position.set(p.x,p.y-34,p.z); this.dome.material.uniforms.tm.value=this.t; if(this.wu.t)this.wu.t.value=this.t; if(this.ft)this.ft.value=this.t; this.trees(p,s); this.spray.update(dt,cam); if(this.lights.length){ const l=this.lampP.map(q=>[q,q.distanceToSquared(p)]).sort((a,b)=>a[1]-b[1]); this.lights.forEach((L,i)=>{const q=l[i];if(q&&q[1]<3600){L.position.copy(q[0]);L.intensity=(this.look.night?66:34)*clamp(1.2-Math.sqrt(q[1])/50,0,1);}else L.intensity=0;}); }
     if(this.ch){ const M=new THREE.Matrix4(),q=new Q(),u=new V(0,1,0),n=this.ch.count/2,a=new V(),d=new V(); let k=0; this.cab.forEach((C,j)=>{ const L=C.pt.length-1; for(let i=0;i<n;i++){ let t=((i/n+this.t*.0022*C.dir)%1+1)%1*L; const f=Math.floor(t),e=t-f; a.lerpVectors(C.pt[f],C.pt[Math.min(L,f+1)],e); d.subVectors(C.pt[Math.min(L,f+1)],C.pt[f]); q.setFromAxisAngle(u,Math.atan2(d.x,d.z)+(C.dir<0?Math.PI:0)); M.compose(a,q,new V(1,1,1)); this.ch.setMatrixAt(k,M); const on=(i*7+j*3)%4!==0&&C.dir<0||(i*5)%9===0; M.compose(a.add(new V(0,-2.24,0)),q,on?new V(.95,.95,.95):new V(0,0,0)); this.chf.setMatrixAt(k,M); k++; } }); this.ch.instanceMatrix.needsUpdate=true;this.chf.instanceMatrix.needsUpdate=true; } }
-  dispose(){ this.scene.traverse(o=>{ if(o.geometry)o.geometry.dispose(); }); this.e1?.dispose(); this.pb?.dispose(); for(const l of [this.sun,this.far])if(l?.shadow.map){l.shadow.map.depthTexture?.dispose();l.shadow.map.dispose();} }
+  dispose(){ letGo(this.scene,this.tex.mats); this.e1?.dispose(); this.pb?.dispose(); for(const l of [this.sun,this.far])if(l?.shadow.map){l.shadow.map.depthTexture?.dispose();l.shadow.map.dispose();} }
 }
 const lvS=l=>l<1;
 const lvStep=l=>[52,34,27][l];

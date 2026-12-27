@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { DECKS,WHEELS } from './tricks.js';
 import { Doll,Bodies } from './bodies.js';
-import { lean,leanKey,slot,unslot } from './lean.js';
+import { lean,leanKey,slot,unslot,letGo } from './lean.js';
 const V=THREE.Vector3,q0=new THREE.Quaternion(),q1=new V(),q2=new V(),q3=new V(),q4=new V(); const PARTS=[['head',0,.16,0,.20],['spine',0,.10,0,.20],['foreL',.16,-.04,0,.07],['foreR',-.16,-.04,0,.07],['hips',0,-.02,0,.18]]; const cl=(x,a,b)=>x<a?a:x>b?b:x; const C=h=>new THREE.Color(h);
 const REST={hips:[0,.40,0],spine:[0,.53,0],head:[0,.84,0],earL:[.17,1.14,0],earR:[-.17,1.14,0],armL:[.17,.73,0],foreL:[.33,.67,0],armR:[-.17,.73,0],foreR:[-.33,.67,0],legL:[.11,.36,0],shinL:[.12,.215,0],footL:[.125,.08,0],legR:[-.11,.36,0],shinR:[-.12,.215,0],footR:[-.125,.08,0],tail:[0,.42,-.2]};
 const PAR={spine:'hips',head:'spine',earL:'head',earR:'head',armL:'spine',foreL:'armL',armR:'spine',foreR:'armR',legL:'hips',shinL:'legL',footL:'shinL',legR:'hips',shinR:'legR',footR:'shinR',tail:'hips'};
@@ -212,7 +212,7 @@ export class Plush{
   // back on the board: remember the last pose of the fall and scramble up out of it
   stand(k){ const D=this.doll; D.on=false; this.B.hips.scale.set(1,1,1); this.fq=this.fqv=0; this.wb&&(this.wb.p=null); const c=D.mid(new V()); if(c.distanceTo(k.p)>3.2){this.gu=1;this.yaw=null;return;} this.cap={hp:this.B.hips.position.clone().multiplyScalar(BIG),hq:this.B.hips.quaternion.clone(),b:Object.fromEntries(NAMES.map(n=>[n,this.B[n].quaternion.clone()])),bp:this.boardG.position.clone().multiplyScalar(BIG),bq:this.boardG.quaternion.clone(),far:this.boardG.position.clone().multiplyScalar(BIG).distanceTo(k.p)>7||!this.bdy.on}; this.gu=0; }
   rise(dt){ this.gu=Math.min(1,this.gu+dt/.46); const g=this.gu,w=g*g*(3-2*g),C0=this.cap,B=this.B; this.root.updateMatrixWorld(true); const m=new THREE.Matrix4(),p=new V(),q=new THREE.Quaternion(),s=new V(),one=new V(1,1,1); const mix=(o,par,cp,cq,k,h)=>{ o.updateMatrixWorld(true); o.matrixWorld.decompose(p,q,s); p.lerpVectors(cp,p,k); p.y+=h; q.slerpQuaternions(cq,q,k); m.compose(p,q,one).premultiply(new THREE.Matrix4().copy(par.matrixWorld).invert()).decompose(o.position,o.quaternion,s); }; for(const n of NAMES)if(n!=='hips')B[n].quaternion.slerpQuaternions(C0.b[n],B[n].quaternion.clone(),w); mix(B.hips,this.body,C0.hp,C0.hq,w,Math.sin(g*Math.PI)*.16); const wb=cl(g*1.7,0,1),wq=wb*wb*(3-2*wb); if(!C0.far)mix(this.boardG,this.tilt,C0.bp,C0.bq,wq,Math.sin(wb*Math.PI)*.5); }
-  dispose(){ unslot(this.u.uVid.value); this.u.uVid.value=1; this.ig.dispose(); this.mat.dispose(); }
+  dispose(){ unslot(this.u.uVid.value); this.u.uVid.value=1; this.skel.dispose(); letGo(this.root,this.tex.mats); this.ig.dispose(); this.mat.dispose(); }
 }
 let _g; function grip(){ if(_g)return _g; const c0=document.createElement('canvas');c0.width=c0.height=512;const x=c0.getContext('2d');const im=x.createImageData(512,512);for(let i=0;i<512*512;i++){const v=22+Math.random()*34;im.data.set([v,v,v+2,255],i*4);}x.putImageData(im,0,0);_g=new THREE.CanvasTexture(c0);_g.colorSpace=THREE.SRGBColorSpace;return _g; }
 export function deckCanvas(D,w=256,h=880){ const c0=document.createElement('canvas');c0.width=w;c0.height=h;const x=c0.getContext('2d');x.fillStyle=D.a;x.fillRect(0,0,w,h);x.fillStyle=D.b;x.strokeStyle=D.b; const S=w/256;

@@ -146,6 +146,9 @@ let cq,cs,cc; export function probe(R,pm,size=64){ const L=Math.log2(size)+1|0; 
 void main(){ vec2 q=v*2.-1.; vec3 d=f==0?vec3(1.,-q.y,-q.x):f==1?vec3(-1.,-q.y,q.x):f==2?vec3(q.x,1.,q.y):f==3?vec3(q.x,-1.,-q.y):f==4?vec3(q.x,-q.y,1.):vec3(-q.x,-q.y,-1.); gl_FragColor=vec4(min(textureCubeUV(t,normalize(d),r).rgb,vec3(60.)),1.); }`,depthTest:false,depthWrite:false,blending:THREE.NoBlending});
   cq.material=m; const o=R.getRenderTarget(),face=R.getActiveCubeFace(),mip=R.getActiveMipmapLevel(),ac=R.autoClear; R.autoClear=false; for(let l=0;l<L;l++)for(let f=0;f<6;f++){ m.uniforms.f.value=f; m.uniforms.r.value=Math.min(1,(l/5)**2); R.setRenderTarget(rt,f,l); R.render(cs,cc); } R.setRenderTarget(o,face,mip); R.autoClear=ac; m.dispose(); return rt; }
 
+// let go of everything a place or a rider put on the graphics chip. Pictures shared between places stay
+export function letGo(root,keep){ const own=new Set(Object.values(keep||{})); root.traverse(o=>{ if(o.geometry)o.geometry.dispose(); if(o.isInstancedMesh)o.dispose(); for(const m of o.material?[o.material].flat():[])if(!own.has(m))m.dispose(); }); }
+
 // ---- shadow pictures that the chip can filter by itself
 export function shadowMap(l,size){ const m=new THREE.WebGLRenderTarget(size,size,{minFilter:THREE.NearestFilter,magFilter:THREE.NearestFilter}); const d=new THREE.DepthTexture(size,size,THREE.UnsignedIntType); d.compareFunction=THREE.LessEqualCompare; d.minFilter=d.magFilter=THREE.LinearFilter; m.depthTexture=d; m.texture.name=l.name+'.shadowMap'; l.shadow.mapSize.set(size,size); l.shadow.map=m; l.shadow.camera.updateProjectionMatrix(); return d; }
 // tell every material which scene is about to be drawn
