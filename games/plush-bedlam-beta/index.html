@@ -62,7 +62,7 @@ body.demo #hud,body.demo #call,body.demo #sayb,body.demo #tags,body.demo #hint,b
 #menu .b{text-align:left;font:400 clamp(20px,3.6vh,27px)/1.1 Anton,Impact,sans-serif;padding:9px 24px;transition:transform .12s,background .12s}#menu .b:hover,#menu .b:focus{transform:translateX(12px);background:var(--red);color:#fff}
 #title small{margin-top:14px;font-size:15px;color:var(--dim);font-weight:500}
 @media(min-width:721px) and (max-height:860px){#title canvas{width:min(430px,54vh)}#title p{margin:0 0 12px;font-size:18px}#menu{gap:5px}#menu .b{padding:7px 24px}}
-@media(max-width:600px){#title p,#title small{display:none}}@media(max-height:560px){#title p{display:none}#title canvas{width:300px}#menu{display:grid;grid-template-columns:1fr 1fr;width:min(620px,100%)}}
+@media(max-width:600px){#title p,#title small{display:none}}@media(max-height:560px){#title p{display:none}#title canvas{width:300px}#menu{display:grid;grid-template-columns:1fr 1fr;width:min(620px,100%)}}@media(max-height:480px) and (orientation:landscape){#title{padding:10px 22px 12px}#title canvas{width:min(220px,56vh);margin:0 0 4px -4px}#title small{display:none}#menu{grid-template-columns:repeat(3,1fr);width:min(760px,100%);gap:6px}#menu .b{padding:10px 18px;font-size:19px}}
 </style>
 <section class="scr" id="title"><canvas id="logo" width="1120" height="420" role="img" aria-label="Plush Bedlam '99"></canvas>
 <p>Wrestling, but everyone is a stuffed animal. One hundred ninety-two soft toys, twenty-nine arenas, sixty rooms backstage and five hundred things to hit each other with. Nobody gets hurt. Stuffing gets everywhere.</p>
