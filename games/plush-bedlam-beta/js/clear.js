@@ -2,7 +2,7 @@
    each other, hands and feet stop at a surface, and whoever falls into something that can break breaks it. */
 'use strict';
 {
-const T3B=['hips','chest','head'].map(n=>BI[n]),HP=BI.hips,PAD=.36,inBox=(q,x,z,r)=>{const l=local(q,x,z);return Math.min(q.hx+r-Math.abs(l[0]),q.hz+r-Math.abs(l[1]))};
+const T3B=['hips','chest','head'].map(n=>BI[n]),HP=BI.hips,PAD=.46,inBox=(q,x,z,r)=>{const l=local(q,x,z);return Math.min(q.hx+r-Math.abs(l[0]),q.hz+r-Math.abs(l[1]))};
 const solid=(y,s)=>World.props.filter(q=>!q.dead&&q!==s&&q.type!=='ladder'&&q.g?.visible!==false&&Math.abs((q.y||0)-y)<.4);
 /* ---------- finding a way round ---------- */
 const hits=(b,ax,az,bx,bz,r)=>{const p=local(b,ax,az),q=local(b,bx,bz),hx=b.hx+r,hz=b.hz+r;let t0=0,t1=1;for(const[a,d,h]of[[p[0],q[0]-p[0],hx],[p[1],q[1]-p[1],hz]]){if(Math.abs(d)<1e-6){if(Math.abs(a)>=h)return false;continue}let u=(-h-a)/d,v=(h-a)/d;if(u>v)[u,v]=[v,u];t0=Math.max(t0,u);t1=Math.min(t1,v);if(t0>=t1)return false}return true};
@@ -38,7 +38,7 @@ const R1=Rig.prototype.solve;Rig.prototype.solve=function(o,rp,ry,dt,opp,fl){if(
 /* ---------- bodies ---------- */
 const NO=new Set(['out','gone','apron','ladder','cage','perch','climb','cross','walk','throwB']);
 /* how far, and which way, a trunk has to go to be out of the furniture */
-const need=(g,L,y,lying)=>{let bx=0,bz=0,bm=0,bq=null;for(const q of L){const top=(q.y||0)+q.h;let m=0,X=0,Z=0;for(const i of T3B){const b=g.pos[i];if(b.y>top+.03||q.type==='table'&&b.y<top-.26)continue;const r=i===HP?.17:.14,l=local(q,b.x,b.z),ex=q.hx+r-Math.abs(l[0]),ez=q.hz+r-Math.abs(l[1]);if(ex<=0||ez<=0)continue;const e=Math.min(ex,ez);if(e>m){m=e;const c=Math.cos(q.ry||0),s=Math.sin(q.ry||0),u=ex<ez?Math.sign(l[0]||1)*ex:0,v=ex<ez?0:Math.sign(l[1]||1)*ez;X=u*c+v*s;Z=-u*s+v*c}}if(m>bm){bm=m;bx=X;bz=Z;bq=q}}return bm>.004?{x:bx,z:bz,m:bm,q:bq}:null};
+const need=(g,L,y,lying)=>{let bx=0,bz=0,bm=0,bq=null;for(const q of L){const top=(q.y||0)+q.h;let m=0,X=0,Z=0;for(const i of T3B){const b=g.pos[i];if(b.y>top+.03||q.type==='table'&&b.y<top-.26)continue;const cp=g.cap&&g.cap[i===HP?'hips':i===BI.chest?'chest':'head'],r=cp?cp.r*g.s*.92:i===HP?.17:.14,l=local(q,b.x,b.z),ex=q.hx+r-Math.abs(l[0]),ez=q.hz+r-Math.abs(l[1]);if(ex<=0||ez<=0)continue;const e=Math.min(ex,ez);if(e>m){m=e;const c=Math.cos(q.ry||0),s=Math.sin(q.ry||0),u=ex<ez?Math.sign(l[0]||1)*ex:0,v=ex<ez?0:Math.sign(l[1]||1)*ez;X=u*c+v*s;Z=-u*s+v*c}}if(m>bm){bm=m;bx=X;bz=Z;bq=q}}return bm>.004?{x:bx,z:bz,m:bm,q:bq}:null};
 const move=(w,x,z)=>{Game._shift(w.rig,x,z);w.pos.x+=x;w.pos.z+=z;if(w.x0!=null)w.x0+=x;if(w.z0!=null)w.z0+=z};
 const P0=Game.pose,S0=Game.pairStep,C0=Game.collide,T0=Game.throwIt,F0=Game.refStep,K0=Game.climb;
 Object.assign(Game,{
@@ -61,7 +61,7 @@ Object.assign(Game,{
   for(const w of this.ws){const g=w.rig,t=L.includes(w)?w.lfT:0;g.lf=lerp(g.lf||0,t,1-Math.exp(-(t>(g.lf||0)?34:7)*dt));if(g.lf<.002)g.lf=0}},
  climb(w,c){if(this.ws.some(o=>o!==w&&o.co===c&&(o.state==='perch'||o.state==='climb')))return;return K0.call(this,w,c)},
  /* the referee keeps out of it */
- refStep(dt){F0.call(this,dt);const r=this.ref;if(!r||!r.rig.ok||!dt)return;const Q=r.rig.pos;for(const w of this.ws){if(NO.has(w.state)||!w.rig.ok)continue;for(const i of T3B){const b=w.rig.pos[i],c=b.y-(r.gy||0)>1.0?Q[BI.chest]:Q[0],x=r.pos.x-b.x,z=r.pos.z-b.z,d=Math.hypot(x,z)||.01;if(d<.46&&Math.abs(b.y-c.y)<.75){const k=Math.min(.46-d,5*dt);r.pos.x+=x/d*k;r.pos.z+=z/d*k}}}},
+ refStep(dt){F0.call(this,dt);const r=this.ref;if(!r||!r.rig.ok||!dt)return;const Q=r.rig.pos;for(const w of this.ws){if(NO.has(w.state)||!w.rig.ok)continue;for(const i of T3B){const b=w.rig.pos[i],c=b.y-(r.gy||0)>1.0?Q[BI.chest]:Q[0],x=r.pos.x-b.x,z=r.pos.z-b.z,d=Math.hypot(x,z)||.01;if(d<.78&&Math.abs(b.y-c.y)<.95){const k=Math.min(.78-d,7*dt);r.pos.x+=x/d*k;r.pos.z+=z/d*k}}}},
  /* stuck behind something: shove through it if it breaks, and only then look for another way */
  unstick(w){let b=null,m=.8;for(const q of solid(w.gy||0)){const c=closest(q,w.pos.x,w.pos.z,0),d=Math.hypot(c[0]-w.pos.x,c[1]-w.pos.z);if(d<m&&q.break){m=d;b=q}}memo.clear();if(b&&!(this.R.tables&&b.type==='table')){this.crash(b,null,new V3(b.x,(b.y||0)+b.h,b.z),1,null);return 1}return 0},
  /* pick the spot on the table that leaves the thrower standing beside it, not inside it */

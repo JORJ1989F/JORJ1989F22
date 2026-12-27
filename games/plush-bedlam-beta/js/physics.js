@@ -24,14 +24,14 @@ return{
  bend,G,DRV,hG:()=>G()*DRV.high}})();
 /* ---------- one small bounce, then dead weight ---------- */
 {const I0=Game.impact,P0=Game.pose,L0=Game.land;
- const bounce=(w,k)=>{const v=clamp(.75+k*.72,.7,2.15);if(!(w.bv>v)){w.bv=v;w.by=w.by||0;w.bn=0}};
+ const bounce=(w,k)=>{const v=clamp(1.05+k*.95,.9,2.9);if(!(w.bv>v)){w.bv=v;w.by=w.by||0;w.bn=0}};
  /* the floor hits back: the body folds round the blow, the head whips, arms and legs fly up, and whoever did it drives through it */
- const slammed=(v,a,k,m)=>{const g=v.rig,h=Math.min(2,k*(.7+m.dmg*.035)),up=v.o.v[1]<.5;g.fl=1;if(!g.sp)g.kick('body',0,0,0,0);const S=g.sp.v;S[0]+=(up?210:120)*h;S[3]+=(((v.o.v[3]%360)+540)%360-180<0?300:-300)*h;S[4]+=(Math.random()-.5)*260*h;S[8]-=.55*h;if(a&&a.rig.ok){if(!a.rig.sp)a.rig.kick('body',0,0,0,0);const A=a.rig.sp.v;A[8]-=.85*h;A[0]+=130*h;A[3]+=90*h}};
+ const slammed=(v,a,k,m)=>{const g=v.rig,h=Math.min(2,k*(.7+m.dmg*.035)),up=v.o.v[1]<.5;g.fl=1;if(!g.sp)g.kick('body',0,0,0,0);const S=g.sp.v;S[0]+=(up?210:120)*h;S[3]+=(((v.o.v[3]%360)+540)%360-180<0?300:-300)*h;S[4]+=(Math.random()-.5)*260*h;S[8]-=1.5*h;if(g.hg)for(const q of g.hg){q.v.y+=(1.6+Math.random()*1.4)*h;q.v.x+=(Math.random()-.5)*2.2*h;q.v.z+=(Math.random()-.5)*2.2*h}if(a&&a.rig.ok){if(!a.rig.sp)a.rig.kick('body',0,0,0,0);const A=a.rig.sp.v;A[8]-=.85*h;A[0]+=130*h;A[3]+=90*h}};
  Object.assign(Game,{
  impact(p,ev){I0.call(this,p,ev);if(ev[1]==='slam'&&p.v.rig.ok){bounce(p.v,ev[2]||1);const g=p.v.rig;slammed(p.v,p.a,ev[2]||1,p.m)}},
  land(w,p,k=1,r){L0.call(this,w,p,k,r);if(w&&w.rig&&w.rig.ok&&(w.state==='react'||w.lying||w.pair))bounce(w,k*.8)},
- pose(w,dt){const g=w.rig;if(w.bv!=null&&dt){w.bv-=PHY.G()*1.7*dt;w.by+=w.bv*dt;if(w.by<=0){w.by=0;if(++w.bn>=2||w.bv>-.7)w.bv=null;else w.bv*=-.34}}else if(w.bv==null)w.by=0;g.bo=(w.by||0)-(w.sunk?.56*Math.min(1,w.sunk):0);P0.call(this,w,dt)}});
- const PS=Game.pairStep;Game.pairStep=function(p,dt){for(const w of[p.a,p.v,p.b])if(w){if(w.bv!=null&&dt){w.bv-=PHY.G()*1.7*dt;w.by+=w.bv*dt;if(w.by<=0){w.by=0;if(++w.bn>=2||w.bv>-.7)w.bv=null;else w.bv*=-.34}}w.rig.bo=w.by||0}return PS.call(this,p,dt)}}
+ pose(w,dt){const g=w.rig;if(w.bv!=null&&dt){w.bv-=PHY.G()*1.7*dt;w.by+=w.bv*dt;if(w.by<=0){w.by=0;if(++w.bn>=4||w.bv>-.55)w.bv=null;else w.bv*=-.54}}else if(w.bv==null)w.by=0;g.bo=(w.by||0)-(w.sunk?.56*Math.min(1,w.sunk):0);P0.call(this,w,dt)}});
+ const PS=Game.pairStep;Game.pairStep=function(p,dt){for(const w of[p.a,p.v,p.b])if(w){if(w.bv!=null&&dt){w.bv-=PHY.G()*1.7*dt;w.by+=w.bv*dt;if(w.by<=0){w.by=0;if(++w.bn>=4||w.bv>-.55)w.bv=null;else w.bv*=-.54}}w.rig.bo=w.by||0}return PS.call(this,p,dt)}}
 /* ---------- tables: snap, fold, and lie there in two halves with the legs still on ---------- */
 World.table=function(x,z,ry=0,y=null){const g=new THREE.Group(),w=this.tbW||=Real.mat('oak',{obj:1,tint:'#8a6440',amt:.45,s:1.0,rough:1.0,dirt:.45}),raw=this.tbR||=Real.mat('greyoak',{obj:1,tint:'#d8b888',amt:.5,s:.5}),s=this.tbS||=std('#7c8084',.38,.9);
  const mkH=sg=>{const G=new THREE.Group();this.box(.90,.026,.74,w,sg*.45,0,0,{to:G});for(const q of[-.35,.35])this.box(.88,.045,.018,s,sg*.45,-.032,q,{to:G});this.box(.018,.045,.70,s,sg*.888,-.032,0,{to:G});

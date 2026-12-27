@@ -12,7 +12,7 @@ CL.duckthru=MK.clip([{t:0,...END,...FS},{t:.28,y:.74,p:22,b:58,H:['c',.26,.02,.3
 const nd=[0,0];
 function need(R,base,o){let x0=0,x1=0,z0=0,z1=0;const p=R.pos,ax=(X,Z)=>{if(X<0)x0=Math.min(x0,X);else x1=Math.max(x1,X);if(Z<0)z0=Math.min(z0,Z);else z1=Math.max(z1,Z)};
  if(World.kind==='ring'){const B=World.bound,bz0=-(B.z0??-B.z);
-  if(base>RH-.2&&!o.out){for(const i of BN){const b=p[i],y=b.y-RH,hip=i===TR[0],lim=y>.42&&y<1.34?RI+(o.run?.32:.20):y<=.42?RA-.06:hip?RI+.30:9;ax(b.x>lim?lim-b.x:b.x<-lim?-lim-b.x:0,b.z>lim?lim-b.z:b.z<-lim?-lim-b.z:0)}const h=p[0],L=RI-(h.y-RH<.45?.16:-.02);ax(h.x>L?L-h.x:h.x<-L?-L-h.x:0,h.z>L?L-h.z:h.z<-L?-L-h.z:0)}
+  if(base>RH-.2&&!o.out){for(const i of BN){const b=p[i],y=b.y-RH,hip=i===TR[0],lim=y>.42&&y<1.34?RI+(o.run?.24:.06):y<=.42?RA-.06:hip?RI+.16:9;ax(b.x>lim?lim-b.x:b.x<-lim?-lim-b.x:0,b.z>lim?lim-b.z:b.z<-lim?-lim-b.z:0)}const h=p[0],L=RI-(h.y-RH<.45?.24:.10);ax(h.x>L?L-h.x:h.x<-L?-L-h.x:0,h.z>L?L-h.z:h.z<-L?-L-h.z:0)}
   else{const ramp=Math.abs(p[0].x)<1.9&&p[0].z<-RA-1.2;for(const i of BN){const b=p[i],hip=i===TR[0];if(b.y<1.15||hip){const e=hip?.20:.40;ax(b.x>B.x+e?B.x+e-b.x:b.x<-B.x-e?-B.x-e-b.x:0,ramp?0:b.z>B.z+e?B.z+e-b.z:b.z<-bz0-e?-bz0-e-b.z:0)}
     if(!o.air&&b.y<RH-.06){const m=RA+(hip?.14:.03),dx=m-Math.abs(b.x),dz=m-Math.abs(b.z);if(dx>0&&dz>0){const c=p[0],sx=Math.abs(c.x)-RA,sz=Math.abs(c.z)-RA;if(sx>sz)ax(Math.sign(c.x)*dx,0);else ax(0,Math.sign(c.z)*dz)}}}}
  }else if(World.kind==='back'||World.clampPt&&World.kind!=='dock'){for(const i of TR){const b=p[i];const c=World.clampPt(b.x,b.z),X=c[0]-b.x,Z=c[1]-b.z,k=i===TR[0]?0:.22,s=v=>Math.sign(v)*Math.max(0,Math.abs(v)-k);ax(s(X),s(Z))}}

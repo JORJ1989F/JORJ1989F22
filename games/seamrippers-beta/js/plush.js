@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { DECKS,WHEELS } from './tricks.js';
 import { Doll,Bodies } from './bodies.js';
-const V=THREE.Vector3,q0=new THREE.Quaternion(),q1=new V(); const cl=(x,a,b)=>x<a?a:x>b?b:x; const C=h=>new THREE.Color(h);
+const V=THREE.Vector3,q0=new THREE.Quaternion(),q1=new V(),q2=new V(),q3=new V(),q4=new V(); const PARTS=[['head',0,.16,0,.20],['spine',0,.10,0,.20],['foreL',.16,-.04,0,.07],['foreR',-.16,-.04,0,.07],['hips',0,-.02,0,.18]]; const cl=(x,a,b)=>x<a?a:x>b?b:x; const C=h=>new THREE.Color(h);
 const REST={hips:[0,.40,0],spine:[0,.53,0],head:[0,.84,0],earL:[.17,1.14,0],earR:[-.17,1.14,0],armL:[.17,.73,0],foreL:[.33,.67,0],armR:[-.17,.73,0],foreR:[-.33,.67,0],legL:[.11,.36,0],shinL:[.12,.215,0],footL:[.125,.08,0],legR:[-.11,.36,0],shinR:[-.12,.215,0],footR:[-.125,.08,0],tail:[0,.42,-.2]};
 const PAR={spine:'hips',head:'spine',earL:'head',earR:'head',armL:'spine',foreL:'armL',armR:'spine',foreR:'armR',legL:'hips',shinL:'legL',footL:'shinL',legR:'hips',shinR:'legR',footR:'shinR',tail:'hips'};
 const NAMES=Object.keys(REST);
@@ -187,7 +187,11 @@ export class Plush{
     // ears and tail swing behind the motion
     const ay=k?Math.max(-1,Math.min(1,-k.v.y*.055)):0,av=k?Math.min(1,sp*.03):0; const ea=this.ear; const sw=(i,v)=>{ea[i+2]+=((v-ea[i])*90-ea[i+2]*7)*dt;ea[i]+=ea[i+2]*dt;}; sw(0,ay); sw(1,Math.sin(t*3)*.12+side); const cop=anim==='copter'?Math.sin(t*40)*1.0:0; B.earL.rotation.set(-av*.3,0,ea[0]*.8+cop); B.earR.rotation.set(-av*.3,0,-ea[0]*.8-cop); B.tail.rotation.set(ea[0]*.5,ea[1]*2.2,0);
     // fur
-    const fl=E('fl',o.fluff||1,5); this.u.uFluff.value=fl; const bend=k&&!o.menu?k.v.clone().multiplyScalar(-.028):new V(Math.sin(t*1.3)*.06,0,Math.cos(t*.9)*.05); if(k&&!o.menu){bend.applyQuaternion(this.root.quaternion.clone().invert());bend.applyAxisAngle(new V(0,1,0),-this.yaw);} bend.clampLength(0,.7); this.u.uBend.value.lerp(bend,1-Math.exp(-dt*8)); if(this.gu<1)this.rise(dt); }
+    const fl=E('fl',o.fluff||1,5); this.u.uFluff.value=fl; const bend=k&&!o.menu?k.v.clone().multiplyScalar(-.028):new V(Math.sin(t*1.3)*.06,0,Math.cos(t*.9)*.05); if(k&&!o.menu){bend.applyQuaternion(this.root.quaternion.clone().invert());bend.applyAxisAngle(new V(0,1,0),-this.yaw);} bend.clampLength(0,.7); this.u.uBend.value.lerp(bend,1-Math.exp(-dt*8)); if(k&&!o.menu)this.clear(k,dt); if(this.gu<1)this.rise(dt); }
+  // ---- keeping clear. The wheels are what the game steers, but the toy on top is wide: if its head, a paw or its belly would be
+  // inside a wall, a rail post or a ramp, the whole toy leans and slides away from it
+  clear(k,dt){ const w=k.w,C=this.cl||(this.cl={o:new V(),t:new V(),h:{n:new V(),p:new V()}}); C.t.set(0,0,0); if(w&&w.ray&&!k.gr&&k.st!=='wall'&&k.st!=='lip'&&this.gu>=1){ this.root.updateMatrixWorld(true); const u=k.vu,o=q2.copy(this.root.position).addScaledVector(u,.42*BIG); for(const [b,x,y,z,r] of PARTS){ q3.set(x,y,z).applyMatrix4(this.B[b].matrixWorld).sub(C.o).add(C.t); q4.copy(q3).sub(o); const L=q4.length(); if(L<.05)continue; q4.multiplyScalar(1/L); const R=r*BIG,h=w.ray(o.x,o.y,o.z,q4.x,q4.y,q4.z,L+R,C.h); if(!h)continue; const f=-h.n.dot(q4); if(f<.12||h.n.dot(u)>.8)continue; const pen=(L+R-h.t)*f; if(pen>.004)C.t.addScaledVector(h.n,Math.min(.4,pen)); } C.t.clampLength(0,.5); }
+    C.o.lerp(C.t,1-Math.exp(-dt*(C.t.lengthSq()>C.o.lengthSq()?40:9))); if(C.o.lengthSq()>1e-6)this.root.position.add(C.o); }
   // ---- stuffing. The body lags behind the board when it speeds up, stops, turns or lands, then swings past and settles.
   // The head does the same on top of that, and the belly on its own
   soft(k,dt,o){ const W=this.wb||(this.wb={x:0,z:0,y:0,vx:0,vz:0,vy:0,hx:0,hz:0,hvx:0,hvz:0,p:null,a:new V(),j:new V(),jv:new V()}); const a=W.a.set(0,0,0); if(k&&!o.menu&&dt>0){ if(!W.p||W.r!==k){W.p=k.v.clone();W.r=k;} a.copy(k.v).sub(W.p); W.p.copy(k.v); const dv=a.length(); if(dv>9)a.multiplyScalar(9/dv); a.applyQuaternion(q0.copy(this.root.quaternion).invert()); const c=Math.cos(-this.yaw),s=Math.sin(-this.yaw),x=a.x*c+a.z*s; a.z=-a.x*s+a.z*c; a.x=x; }

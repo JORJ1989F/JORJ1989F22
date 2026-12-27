@@ -1,7 +1,8 @@
 /* Screens, HUD, fight card, title run and the brawler creator. */
 'use strict';
 const $=q=>document.querySelector(q),$$=q=>[...document.querySelectorAll(q)],esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const Save={get(k,d){try{const v=JSON.parse(localStorage.getItem('plushbedlam.'+k));return v??d}catch(e){return d}},set(k,v){try{localStorage.setItem('plushbedlam.'+k,JSON.stringify(v))}catch(e){}}};
+/* the Beta keeps its own saves. Until it has one it reads what you had in Plush Bedlam '99, and never writes to that */
+const Save={get(k,d){try{const v=JSON.parse(localStorage.getItem('plushbedlam-beta.'+k)??localStorage.getItem('plushbedlam.'+k));return v??d}catch(e){return d}},set(k,v){try{localStorage.setItem('plushbedlam-beta.'+k,JSON.stringify(v))}catch(e){}}};
 const groupOf=l=>!l.base&&!ROSTER.some(r=>r.id===l.id)?'mine':l.crew||(l.horror?'grave':l.giant?'big':l.lucha?'masked':'first'),GROUPS=()=>[['first','The Toy Box'],['masked','Masked League'],['big','Big and Tall'],['grave','Graveyard Shift'],...CREWS.map(c=>[c.key,c.name]),...(UI.custom.length?[['mine','Yours']]:[]),['all','Everyone']];
 const POR=new Map(typeof FACES==='object'?Object.entries(FACES):[]),pkey=l=>l.base&&!l.rev?l.id:l.id+':'+(l.rev||0);
 const weightOf=l=>Math.round(1/11*(l.h/1.85)**2.3*(150+52*l.mus+165*l.fat+(l.sh-1)*120-(+l.fem?26:0)));
