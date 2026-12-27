@@ -3,13 +3,14 @@
 | Game | Play |
 | --- | --- |
 | Seamrippers Beta | [games/seamrippers-beta](https://jorj1989f.github.io/JORJ1989F22/games/seamrippers-beta/) |
+| Seamrippers 1B | [games/seamrippers-1b](https://jorj1989f.github.io/JORJ1989F22/games/seamrippers-1b/) |
 | Plush Bedlam '99 Beta | [games/plush-bedlam-beta](https://jorj1989f.github.io/JORJ1989F22/games/plush-bedlam-beta/) |
 
-Seamrippers Beta is a remaster in progress of Seamrippers, nine plush games in one. The ninth, Plush Bedlam '99 Beta, is the wrestling game and opens from the same title screen. The originals are unchanged in JORJ1989F07.
+Seamrippers Beta is a remaster in progress of Seamrippers, with ten plush games on one title screen. Two have pages of their own and open from there: Seamrippers 1B, and Plush Bedlam '99 Beta, the wrestling game. The originals are unchanged in JORJ1989F07.
 
 ## The riders
 
-Build 7 has 338 riders: the first crew of 12, and 326 more from house cats to trilobites. Each has its own look, stance, stats, specials, story and two signature moves, and all 326 are open from the start. **All 338 riders** on the rider page opens the toy shelf, where they are sorted into groups and can be searched. Races, competitions and the title screen use them too. The wrestling game keeps its own cast of 192.
+Games 1 to 8 have 338 riders: the first crew of 12, and 326 more from house cats to trilobites. Each has its own look, stance, stats, specials, story and two signature moves, and all 326 are open from the start. **All 338 riders** on the rider page opens the toy shelf, where they are sorted into groups and can be searched. Races, competitions and the title screen use them too. The wrestling game keeps its own cast of 192.
 
 - `games/seamrippers-beta/js/cast/words.js`: the animals, what each plush looks like, their names and their stories. One line each.
 - `games/seamrippers-beta/js/cast/looks.js`: how each one is cut out and how it rides. One line each.
@@ -19,6 +20,14 @@ To add an animal, add a line to both lists, at the end of its group.
 
 ## The one-third view
 
-**Options, Picture while playing** can show the game on one third of the screen, centered in the page. Only a third as much is drawn, so it runs faster: 1.8 to 2.6 times as many frames in tests on a computer with no graphics card. Menus stay full size. The wrestling game has the same choice in its own options.
+**Options, Picture while playing** can show the game on one third of the screen, centered in the page. Only a third as much is drawn, so it runs faster: 1.8 to 2.6 times as many frames in tests on a computer with no graphics card. Menus stay full size. The wrestling game has the same choice in its own options, and Seamrippers 1B has a Small view button.
+
+## Seamrippers 1B
+
+Skateboarding with 326 animals, each in a park of its own. It starts with Field Expert Bev, the cow, showing every trick in slow motion. Then **Play** hands you the board, **Meet** shows the animal close up, with 148 moves and 8 moods to try (Bev has five moves of her own), and **Cast** finds any of them by name.
+
+- `index.html` is the game. `cast.json`, `props.json` and `moves.json` hold the animals, the parks and the moves, and `r00.json` to `r81.json` hold the bodies, four to a file.
+- `seam1b.js` and `seam1b.css` join it to the other games: the sewn hoop it opens through, Change game, the pause menu, controllers and phones.
+- It loads nothing from other sites.
 
 Produced by Jack Orville Rose Jr
