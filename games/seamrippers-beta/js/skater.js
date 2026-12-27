@@ -1,7 +1,8 @@
 // Skating simulation. Fixed 120 Hz step, no rendering, deterministic for replays.
 // The board has a heading and a velocity of its own. Wheels hold the two together with as much grip as the floor
 // gives them, so a hard turn at speed breaks away into a slide. Ramps load the legs, which can push back for speed.
-// Ghosts saved by older versions are run by skater3.js and skater6.js, the engines they were recorded with.
+// Riders are stuffed: they bounce off walls and off each other, and only a really hard, square hit throws them.
+// Ghosts saved by older versions are run by skater3.js, skater6.js and skater7.js, the engines they were recorded with.
 // Produced by Jack Orville Rose Jr
 import * as THREE from 'three';
 import { FEELS } from './world.js';
@@ -9,7 +10,7 @@ import { VARIAL,FLIPS,FLIP2,GRABS,GRINDS,LIPS,SPECIALS,SEQ } from './tricks.js';
 const V=THREE.Vector3; const Y=new V(0,1,0);
 export const DT=1/120; const G=23;
 // how hard you have to ride into something solid, square on, before you go over. rails use a lower number
-const SLAM=5,CELL=4;
+const SLAM=13,CELL=4;
 // what each kind of rail costs you, in speed lost each second
 const RAILMU={metal:.32,rope:.6,wood:.9,stone:1,plastic:.55,cloth:1.1};
 // input bits
@@ -36,15 +37,17 @@ export class Skater{
   // --- bail
   bail(why){ if(this.st==='bail')return; this.drop(); this.special=0; this.hot=false; this.bails++; this.st='bail'; this.bt=0; this.restT=0; this.why=why; this.trick=null; this.grab=null; this.man=0; this.vert=null; this.up.copy(Y); this.v.multiplyScalar(why==='wall'?.6:.82); if(this.v.y>4)this.v.y=4; if(why!=='tilt'&&why!=='trick'&&why!=='grab'&&why!=='sideways')this.v.y+=2.2; this.emit('bail',{why,speed:this.v.length()}); }
   // a tumbling plush: it bounces, slides down slopes and is slowed by whatever it lands on
-  bailStep(dt){ this.bt+=dt; const v=this.v,p=this.p,w=this.w; v.y-=G*dt*(w.grav||1); const L=Math.hypot(v.x,v.z); if(L>.25){ const h=w.ray(p.x,p.y+.45,p.z,v.x/L,0,v.z/L,.42+L*dt,this.hit2); if(h&&h.n.y<.5){ const k=v.dot(h.n); if(k<0){ v.addScaledVector(h.n,-k*1.38); if(k<-3)this.emit('thud',{s:-k}); } } }
-    p.addScaledVector(v,dt); const h=w.ray(p.x,p.y+.7,p.z,0,-1,0,.72-Math.min(0,v.y*dt),this.hit); if(h&&p.y<=h.p.y+.02){ p.y=h.p.y+.01; const n=h.n,k=v.dot(n); let N=G*n.y*dt; if(k<0){ const e=k<-3?.34:0; v.addScaledVector(n,-k*(1+e)); N+=-k*.35; if(k<-3)this.emit('thud',{s:-k}); } const t=v.clone().addScaledVector(n,-v.dot(n)),s=t.length(); if(s>1e-4){ const f=FEELS[h.m||0]; const d=Math.min(s,N*(.42+.16*f[0])); v.addScaledVector(t,-d/s); } if(h.s===13&&k<-2)v.y=Math.max(v.y,-k*.8); this.gnd=1; if(n.y>.9&&v.length()<1.1)this.restT+=dt; } else this.gnd=0;
-    if(p.y<w.kill||(w.bounds&&this.bt>2.6)||this.bt>2.6){ this.respawn(); return; } if(this.restT>.32&&this.bt>.95)this.rise(); }
+  bailStep(dt){ this.bt+=dt; const v=this.v,p=this.p,w=this.w; v.y-=G*dt*(w.grav||1); const L=Math.hypot(v.x,v.z); if(L>.25){ const h=w.ray(p.x,p.y+.45,p.z,v.x/L,0,v.z/L,.42+L*dt,this.hit2); if(h&&h.n.y<.5){ const k=v.dot(h.n); if(k<0){ v.addScaledVector(h.n,-k*1.55); if(k<-3)this.emit('thud',{s:-k}); } } }
+    p.addScaledVector(v,dt); const h=w.ray(p.x,p.y+.7,p.z,0,-1,0,.72-Math.min(0,v.y*dt),this.hit); if(h&&p.y<=h.p.y+.02){ p.y=h.p.y+.01; const n=h.n,k=v.dot(n); let N=G*n.y*dt; if(k<0){ const e=k<-2.2?.50:0; v.addScaledVector(n,-k*(1+e)); N+=-k*.35; if(k<-3)this.emit('thud',{s:-k}); } const t=v.clone().addScaledVector(n,-v.dot(n)),s=t.length(); if(s>1e-4){ const f=FEELS[h.m||0]; const d=Math.min(s,N*(.42+.16*f[0])); v.addScaledVector(t,-d/s); } if(h.s===13&&k<-2)v.y=Math.max(v.y,-k*.8); this.gnd=1; if(n.y>.9&&v.length()<1.1)this.restT+=dt; } else this.gnd=0;
+    if(p.y<w.kill||(w.bounds&&this.bt>2.3)||this.bt>2.3){ this.respawn(); return; } if(this.restT>.18&&this.bt>.70)this.rise(); }
   // riding straight into something solid: the board stops, the plush does not
   slam(n,im){ const v=this.v; this.bail('wall'); if(this.o.soft)return; v.addScaledVector(n,im*.9); v.y=Math.max(v.y,1.6+Math.min(1.8,im*.16)); this.emit('thud',{s:im}); }
   // rails are thin, so they are checked by which side of the line you were on a moment ago
   trip(x0,z0){ if(this.o.soft||this.vert||this.lastGr<.35||this.cool>.05)return; const p=this.p,v=this.v,air=this.st==='air'; if(air&&((this.bits&B.grind)||this.buf.grind<.3))return; const l=this.w.rgrid.get(Math.floor(p.x/CELL)*4096+Math.floor(p.z/CELL)); if(!l)return;
     for(const [r,j] of l){ if(r.inn||r.inns||(r.w>=0&&r.w!==this.w.flip))continue; const s=r.seg[j],h=Math.hypot(s.d.x,s.d.z); if(h<.35)continue; const nx=-s.d.z/h,nz=s.d.x/h; const a=(x0-s.a.x)*nx+(z0-s.a.z)*nz,b=(p.x-s.a.x)*nx+(p.z-s.a.z)*nz; if(a*b>0||a===b)continue; const k=a/(a-b),cx=x0+(p.x-x0)*k,cz=z0+(p.z-z0)*k; const t=((cx-s.a.x)*s.d.x+(cz-s.a.z)*s.d.z)/(h*h); if(t<-.04||t>s.l+.04)continue; const dy=s.a.y+s.d.y*t-p.y; if(dy<(air?.30:.17)||dy>.98)continue;
-      const sg=a>=0?1:-1,im=-(v.x*nx+v.z*nz)*sg; if(im<=0)continue; p.x=cx+nx*sg*.12; p.z=cz+nz*sg*.12; if(im>3.4&&!this.o.noSlam){ this.bail('rail'); v.x+=nx*sg*im*.55; v.z+=nz*sg*im*.55; v.y=Math.max(v.y,dy<.6?3.2:1.6); this.emit('clang',{s:im}); this.emit('thud',{s:im}); } else { v.x+=nx*sg*im*1.25; v.z+=nz*sg*im*1.25; this.emit('bump',{s:im}); } return; } }
+      const sg=a>=0?1:-1,im=-(v.x*nx+v.z*nz)*sg; if(im<=0)continue; p.x=cx+nx*sg*.12; p.z=cz+nz*sg*.12; if(im>7.5&&!this.o.noSlam){ this.bail('rail'); v.x+=nx*sg*im*.55; v.z+=nz*sg*im*.55; v.y=Math.max(v.y,dy<.6?3.2:1.6); this.emit('clang',{s:im}); this.emit('thud',{s:im}); } else { v.x+=nx*sg*im*1.4; v.z+=nz*sg*im*1.4; this.boing({x:nx*sg,z:nz*sg},im); this.emit('bump',{s:im}); } return; } }
+  // how a stuffed body takes a knock: which way it was pushed and how hard, for the rig to wobble with
+  boing(n,s){ this.kn=this.kn||{x:0,z:0,n:0}; this.kn.x=n.x*s; this.kn.z=n.z*s; this.kn.n++; }
   // stand up where you fell if there is room, otherwise go back to the last good spot
   rise(){ const p=this.p,w=this.w; let ok=true; const h=w.ray(p.x,p.y+.8,p.z,0,-1,0,1.4,this.hit); if(!h||h.n.y<.97||h.s>=13)ok=false; else for(const [x,z] of [[1,0],[-1,0],[0,1],[0,-1],[.7,.7],[-.7,.7],[.7,-.7],[-.7,-.7]]){ const q=w.ray(p.x+x,h.p.y+.9,p.z+z,0,-1,0,1.4,this.hit2); if(!q||Math.abs(q.p.y-h.p.y)>.3){ok=false;break;} } if(ok){ const y=h.p.y; let best=null,bd=-1; const a0=Math.atan2(this.f.x,this.f.z); for(let i=0;i<8;i++){ const a=a0+[0,.785,-.785,1.571,-1.571,2.356,-2.356,3.1416][i]; const q=w.ray(p.x,y+.45,p.z,Math.sin(a),0,Math.cos(a),7,this.hit2); const d=(q&&q.n.y<.4?q.t:7)-i*.35; if(d>bd){bd=d;best=a;} } this.safe.p.set(p.x,y,p.z); this.safe.f.set(Math.sin(best),0,Math.cos(best)); } this.near0=ok; this.respawn(ok); }
   // is there a floor here, and room to stand
@@ -82,29 +85,29 @@ export class Skater{
   spec(kind){ if(!this.full)return null; const l=this.o.specials||['tumble','belly']; const id=l.find(i=>SPECIALS[i].kind===kind); return id&&this.seqHit(kind)?SPECIALS[id]:null; }
   touch(pc){ if(pc>=0)this.pcTouched.add(pc); }
   ground(dt){ const b=this.bits,w=this.w; const v=this.v,up=this.up; const raw=(((b&B.r)?1:0)-((b&B.l)?1:0))*(b&B.soft?.34:b&B.half?.66:1); // weight takes a moment to shift from edge to edge
-    this.lean+=(raw-this.lean)*(1-Math.exp(-dt*(raw?17:21))); if(Math.abs(this.lean)<.004)this.lean=0; const tx=this.lean; let sp=v.length(); const flat=up.y>.86; const down=b&B.d,fl=FEELS[this.mat]||FEELS[0];
+    this.lean+=(raw-this.lean)*(1-Math.exp(-dt*(raw?27:30))); if(Math.abs(this.lean)<.004)this.lean=0; const tx=this.lean; let sp=v.length(); const flat=up.y>.86; const down=b&B.d,fl=FEELS[this.mat]||FEELS[0];
     if(b&B.jump)this.crouch=Math.min(1,this.crouch+dt*2.6);
     // gravity along the surface
     const gt=new V(0,-G,0); gt.addScaledVector(up,G*up.y); v.addScaledVector(gt,dt*(flat?.8:this.surfId===11?.25:.42));
     const wet=this.w.wetK&&flat?this.w.wetK:0; const top=(12.2+this.s.speed*.42+wet*1.3)*(this.hot?1.12:1)*(b&B.jump?1.08:1)*(flat?fl[2]:1); sp=v.length();
-    if(flat&&!this.man){ if(down){ if(sp>2.2&&!raw)v.multiplyScalar(Math.exp(-(2.1*(.45+.55*fl[0])-wet*.7)*dt)); this.push=0; } else if(sp<top&&!this.sliding){ const a=((b&B.u)?10.8:7.7)*(1-sp/top*.75); if(sp<.2)v.addScaledVector(this.f,a*dt*4);else v.addScaledVector(v.clone().normalize(),a*dt); this.push+=dt; } else this.push=0; } else this.push=0;
+    if(flat&&!this.man){ if(down){ if(sp>2.2&&!raw)v.multiplyScalar(Math.exp(-(2.1*(.45+.55*fl[0])-wet*.7)*dt)); this.push=0; } else if(sp<top&&!this.sliding){ const a=((b&B.u)?14.5:9.6)*(1-sp/top*.7); if(sp<.2)v.addScaledVector(this.f,a*dt*4);else v.addScaledVector(v.clone().normalize(),a*dt); this.push+=dt; } else this.push=0; } else this.push=0;
     // pumping: push against a curve while it presses on you and it gives the work back as speed
     if((b&B.u)&&!flat&&this.kap>.03&&sp>3&&sp<top*1.2){ v.multiplyScalar(1+Math.min(4.2,this.kap*sp*sp*.115)*dt/sp); this.pump=1; } else this.pump=0;
     v.multiplyScalar(Math.exp(-((flat?.046-wet*.025+fl[1]:.02)+(sp>top?.32:0))*dt)); sp=v.length(); if(sp>25){v.multiplyScalar(25/sp);sp=25;}
     // steering turns the board. The wheels then drag the direction of travel round after it, as hard as the floor allows
     const N=Math.max(G*.8,G*up.y+Math.max(0,this.kap)*sp*sp); this.load=clamp((G*up.y+this.kap*sp*sp)/G,-.2,4.5); let kick=0;
     if(sp>.35){ const d=v.clone().multiplyScalar(1/sp); let sl=signed(this.f,d,up); if(Math.abs(sl)>Math.PI/2+.12){ this.f.negate(); this.flipSw(); sl=signed(this.f,d,up); }
-      kick=down&&flat&&Math.abs(tx)>.3&&sp>4.4&&!this.man?1:0; const rate=(kick?5.6:down&&flat?4.3:2.42)*this.turn*(this.man?.5:1)*clamp(sp/5,.35,1)*(sp>15?.84:1); let a=-tx*rate*dt; const lead=-sl*Math.sign(-tx); if(kick){ if(lead>1.18)a=0; } else if(lead>.5&&a){ const li=1.95*fl[0]*(1-wet*.42)*N/sp*dt; a=Math.sign(a)*Math.min(Math.abs(a),li*.96); } if(a){ rot(this.f,up,a); sl-=a; }
-      const mu=1.95*fl[0]*(1-wet*.42)*(kick?.56:1); const lim=mu*N/Math.max(sp,1.5)*dt; const c=clamp(-sl,-lim,lim); rot(v,up,c); const rest=sl+c; this.slip=rest; const ar=Math.abs(rest); if(ar>.02){ const dec=Math.min(sp*.6,mu*N*Math.sin(Math.min(ar,1.5))*.42*dt); v.multiplyScalar(1-dec/sp); sp=v.length(); } this.sliding=ar>.34&&sp>3.6;
+      kick=down&&flat&&Math.abs(tx)>.3&&sp>4.4&&!this.man?1:0; const rate=(kick?6.2:down&&flat?5.0:2.95)*this.turn*(this.man?.5:1)*clamp(sp/5,.35,1)*(sp>15?.88:1); let a=-tx*rate*dt; const lead=-sl*Math.sign(-tx); if(kick){ if(lead>1.18)a=0; } else if(lead>.42&&a){ const li=2.45*fl[0]*(1-wet*.42)*N/sp*dt; a=Math.sign(a)*Math.min(Math.abs(a),li*.96); } if(a){ rot(this.f,up,a); sl-=a; }
+      const mu=2.45*fl[0]*(1-wet*.42)*(kick?.5:1); const lim=mu*N/Math.max(sp,1.5)*dt; const c=clamp(-sl,-lim,lim); rot(v,up,c); const rest=sl+c; this.slip=rest; const ar=Math.abs(rest); if(ar>.02){ const dec=Math.min(sp*.6,mu*N*Math.sin(Math.min(ar,1.5))*.42*dt); v.multiplyScalar(1-dec/sp); sp=v.length(); } this.sliding=ar>.34&&sp>3.6;
       this.f.addScaledVector(up,-this.f.dot(up)).normalize(); }
     else { this.slip=0; this.sliding=false; if(tx)rot(this.f,up,-tx*2.8*dt); if(sp>.02&&sp<=.35){ const q=v.dot(this.f); v.lerp(this.f.clone().multiplyScalar(Math.abs(q)),Math.min(1,dt*14)); } }
     this.tw=tx;
     if(kick&&this.combo&&!this.slN)this.combo.t=Math.min(this.combo.t,0);
     if(this.sliding&&flat){ if(this.slT===0)this.emit('slide',{}); this.slT+=dt; this.slD+=sp*dt; if(this.slT>.3&&!this.slN&&sp>4){ this.slN=1; this.add('Power slide',120,{key:'pslide'}); } if(this.slN&&this.combo){ this.combo.t=-.3; this.more(70*dt); } } else if(this.slT>0){ this.slT-=dt*4; if(this.slT<=0){ this.slT=0; this.slN=0; this.slD=0; } }
     // walls ahead
-    sp=v.length(); if(sp>.05){ const d=v.clone().multiplyScalar(1/sp); const o=this.p.clone().addScaledVector(up,.34); const h=w.ray(o.x,o.y,o.z,d.x,d.y,d.z,sp*dt+.42,this.hit2);
+    sp=v.length(); if(sp>.05){ const d=v.clone().multiplyScalar(1/sp); const o=this.p.clone().addScaledVector(up,.34); const h=w.ray(o.x,o.y,o.z,d.x,d.y,d.z,sp*dt+.50,this.hit2);
       if(h&&h.n.dot(up)<.45){ const im=-v.dot(h.n); if(im>0){
-          if(im>(this.o.soft?15.5:SLAM)&&!this.o.noSlam){ this.slam(h.n,im); return; } const flatN=h.n.clone().addScaledVector(up,-h.n.dot(up)).normalize(); const k=im/Math.max(sp,.01); v.addScaledVector(flatN,im); v.multiplyScalar(1-.22*k*k); v.addScaledVector(flatN,im*(im>5?.34:.10)); const q=v.length(); if(q>.3){ if(v.dot(this.f)<-.1*q)this.flipSw(); this.f.copy(v).multiplyScalar(1/q); } this.susV+=Math.min(3,im*.2); this.slip=0; if(im>3){ this.wob=Math.min(1,im*.07); this.emit('bump',{s:im}); } this.man=0; } } }
+          const sq=im/Math.max(sp,.01); if(im>(this.o.soft?15.5:SLAM)&&sq>.9&&!this.o.noSlam){ this.slam(h.n,im); return; } const flatN=h.n.clone().addScaledVector(up,-h.n.dot(up)).normalize(); const k=im/Math.max(sp,.01); v.addScaledVector(flatN,im); v.multiplyScalar(1-.22*k*k); v.addScaledVector(flatN,im*(im>2.5?.46:.12)); const q=v.length(); if(q>.3){ if(v.dot(this.f)<-.1*q)this.flipSw(); this.f.copy(v).multiplyScalar(1/q); } this.susV+=Math.min(5,im*.34); this.slip=0; if(im>2.5){ this.wob=Math.min(1,im*.09); this.boing(flatN,im); this.emit('bump',{s:im}); } this.man=0; } } }
     const np=this.p.clone().addScaledVector(v,dt); const h=w.ray(np.x+up.x*.7,np.y+up.y*.7,np.z+up.z*.7,-up.x,-up.y,-up.z,1.25,this.hit);
     // ollie
     let olly=this.rel&&this.crouch>0; if(this.pend){this.pend=0;if(!olly&&!(b&B.jump)){olly=true;this.crouch=.3;}} if(!(b&B.jump)&&!olly)this.crouch=0;
@@ -132,11 +135,11 @@ export class Skater{
     // safe spot memory
     this.safeT+=dt; if(this.safeT>.4&&flat&&up.y>.98&&!this.man&&sp>2){ this.safeT=0; const a=this.p; let ok=true; for(const [x,z] of [[1.2,0],[-1.2,0],[0,1.2],[0,-1.2]]){const q=w.ray(a.x+x,a.y+.8,a.z+z,0,-1,0,1.2,this.hit2);if(!q||Math.abs(q.p.y-a.y)>.3)ok=false;} if(ok){this.safe.p.copy(a);this.safe.f.copy(this.f);} } }
   flipSw(){ this.sw^=1; this.yawJump+=Math.PI; this.emit('switch',{}); }
-  ollie(dt){ const c=this.crouch; this.crouch=0; const J=(6.6+this.s.pop*.27)*(.72+.28*Math.min(1,c*1.6))*(this.hot?1.08:1); const up=this.up; const b=this.bits;
+  ollie(dt){ const c=this.crouch; this.crouch=0; const J=(7.1+this.s.pop*.28)*(.80+.24*Math.min(1,c*1.7))*(this.hot?1.08:1); const up=this.up; const b=this.bits;
     if(up.y<.55&&this.v.y>.5){ this.v.y+=J*.42*(.7+this.s.air*.06); this.launch(true); }
     else { const d=up.clone().lerp(Y,.65).normalize(); const vn=this.v.dot(up); if(vn<0)this.v.addScaledVector(up,-vn); this.v.addScaledVector(d,J); this.p.addScaledVector(up,.05); this.launch(true); }
     this.emit('ollie',{s:J}); { const q=this.hist,n=q.length; if(n>1&&q[n-1][0]==='u'&&q[n-2][0]==='u'&&this.t-q[n-2][1]<.75){ this.v.y+=1.5; this.hist.length=0; this.airT.push(this.add('Boneless',150,{key:'boneless'})); this.emit('boneless',{}); return; } } if((b&B.u)&&!this.vert)this.nol=1; }
-  launch(oll){ this.pre=oll?null:{m:this.man,mt:this.manT,b:this.bal,bv:this.balV,c:this.combo?this.combo.t:0,cr:this.crouch}; this.coy=oll?0:.1; this.st='air'; this.air=0; this.man=0; this.tr=null; this.trick=null; this.grab=null; this.spin=0; this.spinV=0; this.airT=[]; this.glT=0; this.gliding=false; this.oll=oll; this.launchY=this.p.y; this.apex=this.p.y; this.nol=0; this.from=this.p.clone(); this.crouch=0; const up=this.up; if(this.combo)this.combo.t=0;
+  launch(oll){ this.pre=oll?null:{m:this.man,mt:this.manT,b:this.bal,bv:this.balV,c:this.combo?this.combo.t:0,cr:this.crouch}; this.coy=oll?0:.15; this.st='air'; this.air=0; this.man=0; this.tr=null; this.trick=null; this.grab=null; this.spin=0; this.spinV=0; this.airT=[]; this.glT=0; this.gliding=false; this.oll=oll; this.launchY=this.p.y; this.apex=this.p.y; this.nol=0; this.from=this.p.clone(); this.crouch=0; const up=this.up; if(this.combo)this.combo.t=0;
     if(up.y<(oll?.56:.32)&&this.v.y>1.6){ const n=new V(up.x,0,up.z).normalize(); if(oll&&(this.bits&B.u)&&(this.bits&(B.jump))===0&&this.near(1.6)){ this.vert=null; this.v.addScaledVector(n,-5.2-this.v.dot(n)); this.up.copy(Y); this.auto=0; return; } this.vert={n,t:0,T:Math.max(.35,2*this.v.y/(G*(this.w.grav||1))),turn:0}; this.v.addScaledVector(n,-this.v.dot(n)); this.p.addScaledVector(n,.1); this.up.copy(n); const s=this.v.dot(new V().crossVectors(n,Y)); this.vert.dir=s>=0?1:-1; this.vert.vy=this.v.y; }
     else { this.vert=null; } }
   near(d){ const r=this.w.nearRail(this.p,d); return r&&(r.r.inn||r.r.inns); }
@@ -150,12 +153,12 @@ export class Skater{
     if(this.coy>0){ this.coy-=dt; if(this.rel&&this.pre&&this.pre.cr>0&&!this.trick&&!this.grab){ this.coy=0; this.crouch=this.pre.cr; this.ollie(dt); return; } }
     if(b&B.jump)this.crouch=Math.min(1,this.crouch+dt*2.6);else this.crouch=0;
     // spins
-    const tx=this.gliding?0:(((b&B.sr)||(b&B.r&&!this.trick))?1:0)-(((b&B.sl)||(b&B.l&&!this.trick))?1:0); const sr=(6.1+this.s.spin*.34)*(this.grab?1.16:1)*(1+.10*Math.min(1,this.crouch))*(this.hot?1.1:1); const tgt=-tx*sr; this.spinV+=(tgt-this.spinV)*Math.min(1,dt*(tx?9.5:tx===0&&Math.abs(this.spinV)>2?9:13)); const da=this.spinV*dt; this.spin+=da; rot(this.f,up,da);
+    const tx=this.gliding?0:(((b&B.sr)||(b&B.r&&!this.trick))?1:0)-(((b&B.sl)||(b&B.l&&!this.trick))?1:0); const sr=(6.1+this.s.spin*.34)*(this.grab?1.16:1)*(1+.10*Math.min(1,this.crouch))*(this.hot?1.1:1); const tgt=-tx*sr; this.spinV+=(tgt-this.spinV)*Math.min(1,dt*(tx?13:tx===0&&Math.abs(this.spinV)>2?13:16)); const da=this.spinV*dt; this.spin+=da; rot(this.f,up,da);
     if(this.tr)this.trStep(dt); else if(this.vert){ this.vert.t+=dt; const q=clamp(this.vert.t/(this.vert.T*.9),0,1); const e=q*q*(3-2*q)*Math.PI*this.vert.dir; rot(this.f,up,e-this.vert.turn); this.vert.turn=e; }
     else { // level out, then settle to nearest valid heading
       const q=new V().crossVectors(up,Y); const l=q.length(); if(l>1e-3){const a=Math.min(Math.asin(Math.min(1,l)),2.6*dt);q.multiplyScalar(1/l);rot(up,q,a);rot(this.f,q,a);up.normalize();} }
     this.f.addScaledVector(up,-this.f.dot(up)).normalize();
-    if(!tx&&!this.tr){ const hv=this.vert?new V(0,this.vert.t>this.vert.T*.45?-1:1,0):new V(v.x,0,v.z); if(this.vert&&this.vert.t<this.vert.T*.45){}else if(hv.lengthSq()>1){ hv.addScaledVector(up,-hv.dot(up)); if(hv.lengthSq()>.5){hv.normalize(); let e=signed(this.f,hv,up); if(Math.abs(e)>Math.PI/2)e=wrap(e-Math.PI); if(Math.abs(e)<1.15&&(!this.vert||v.y<1)){const a=clamp(e,-3.4*dt,3.4*dt);rot(this.f,up,a);this.spin+=a;}} } }
+    if(!tx&&!this.tr){ const hv=this.vert?new V(0,this.vert.t>this.vert.T*.45?-1:1,0):new V(v.x,0,v.z); if(this.vert&&this.vert.t<this.vert.T*.45){}else if(hv.lengthSq()>1){ hv.addScaledVector(up,-hv.dot(up)); if(hv.lengthSq()>.5){hv.normalize(); let e=signed(this.f,hv,up); if(Math.abs(e)>Math.PI/2)e=wrap(e-Math.PI); if(Math.abs(e)<1.3&&(!this.vert||v.y<1)){const a=clamp(e,-5.2*dt,5.2*dt);rot(this.f,up,a);this.spin+=a;}} } }
     // gravity
     const gl=this.o.glide&&!this.vert&&!this.tr&&!this.trick&&!this.grab&&this.air>.22&&(b&B.jump)&&(b&B.u)&&v.y<1.5&&this.glT<1.5; if(gl){ if(!this.gliding)this.emit('glide',{}); this.glT+=dt; v.y+=(Math.max(v.y,-2.6)-v.y)*Math.min(1,dt*9)+G*dt*.9*(w.grav||1); const hv=Math.hypot(v.x,v.z); const sg=((b&B.r)?1:0)-((b&B.l)?1:0); if(sg){rot(v,Y,-sg*2.1*dt);rot(this.f,up,-sg*2.1*dt);} if(hv>.5&&hv<13){v.x+=v.x/hv*4*dt;v.z+=v.z/hv*4*dt;} if(this.combo)this.more(90*dt); } this.gliding=gl;
     v.y-=G*dt*(w.grav||1)*(this.vert?(.93-this.s.air*.018):(1.02-this.s.air*.012)); this.apex=Math.max(this.apex,this.p.y);
@@ -167,7 +170,7 @@ export class Skater{
       else if(this.buf.grab<.18||(b&B.grab&&this.air>.1&&!this.grabDone)){ this.buf.grab=9; const s=this.spec('grab'); const g=s||GRABS[this.dirKey()]||GRABS['']; const e=this.add(g.n,g.p,{sp:!!s}); this.grab={...g,sp:!!s,e}; this.grabT=0; this.airT.push(e); this.emit('grab',{sp:!!s}); } }
     if(this.grab){ this.grabT+=dt; if(this.grabT>.2)this.more((this.grab.sp?22:7)*dt*60*.5); if(!(b&B.grab)&&this.grabT>.18){this.grab=null;this.grabDone=0;} }
     // grind, lip, wallride
-    if((b&B.grind||this.buf.grind<.15)&&this.cool<0&&!(this.tr&&this.tr.t<.12)&&!(this.trick&&this.trick.k<.55)){ const r=w.nearRail(this.p,v.y>5?.7:1.25,v); if(r&&!(this.lr===r.r&&this.t<this.lrT)&&!this.walled(r)){ const s=r.r.seg[r.j]; const inn=r.r.inns?this.innAt(r.r,r.s):r.r.inn; const along=Math.abs(v.dot(s.d)); if(this.vert&&inn&&along<v.length()*.5+1&&v.y>-15&&this.p.y>=s.a.y-.7){ if(v.y<7||this.air>.035){ this.enterLip(r,inn); return; } } else if(v.y<7.5){ this.enterGrind(r,inn); return; } } }
+    if((b&B.grind||this.buf.grind<.28)&&this.cool<0&&!(this.tr&&this.tr.t<.12)&&!(this.trick&&this.trick.k<.45)){ const r=w.nearRail(this.p,v.y>5?.95:1.6,v); if(r&&!(this.lr===r.r&&this.t<this.lrT)&&!this.walled(r)){ const s=r.r.seg[r.j]; const inn=r.r.inns?this.innAt(r.r,r.s):r.r.inn; const along=Math.abs(v.dot(s.d)); if(this.vert&&inn&&along<v.length()*.5+1&&v.y>-15&&this.p.y>=s.a.y-.7){ if(v.y<7||this.air>.035){ this.enterLip(r,inn); return; } } else if(v.y<7.5){ this.enterGrind(r,inn); return; } } }
     // motion
     const L=v.length(); const hx=Math.hypot(v.x,v.z);
     if(this.vert){ const n=this.vert.n; this.p.addScaledVector(v,dt); // look for the wall to come back to
@@ -175,7 +178,7 @@ export class Skater{
       if(v.y<0){ const q=w.ray(o.x,o.y+.6,o.z,0,-1,0,.75-v.y*dt,this.hit2); if(q&&q.n.y>.3){ const steep=q.n.y<.8; if(steep||this.p.y<q.p.y+.05){ this.touchDown(q); return; } } }
       if(this.vert.t>this.vert.T*2.2){this.vert=null;} return; }
     if(hx>.2){ const d=[v.x/hx,v.z/hx]; const h=w.ray(this.p.x,this.p.y+.4,this.p.z,d[0],0,d[1],hx*dt+.42,this.hit2); if(h&&h.n.y<.3){ const im=-v.dot(h.n);
-        if(im>0){ const along=Math.sqrt(Math.max(0,hx*hx-im*im)); if(!this.tr&&this.buf.jump<.22&&im>2.4&&this.air>.08&&!this.wallUsed(h,'p')){ this.useWall(h,'p'); this.buf.jump=9; const k=1.75; v.x+=h.n.x*im*k; v.z+=h.n.z*im*k; v.y=7.2+this.s.pop*.16; this.trick=null; this.grab=null; this.f.set(v.x,0,v.z).normalize(); this.airT.push(this.add('Wall plant',320,{key:'plant'})); this.plantT=this.t; this.launchY=this.p.y; this.apex=this.p.y; this.air=.05; this.spin=0; this.emit('plant',{pc:h.pc}); this.touch(h.pc); return; } if((b&B.grind)&&along>3.2&&this.cool<0&&!this.wallUsed(h,'r')){ this.useWall(h,'r'); this.enterWall(h); return; } if(this.o.soft?im>16&&this.air>.25:im>SLAM+.8&&this.air>.06){ if(!this.o.noSlam){this.slam(h.n,im);return;} } v.x+=h.n.x*im*1.25; v.z+=h.n.z*im*1.25; this.emit('bump',{s:im}); if(this.near(1.2)&&v.y>-6){v.y=Math.max(v.y,3);} } } }
+        if(im>0){ const along=Math.sqrt(Math.max(0,hx*hx-im*im)); if(!this.tr&&this.buf.jump<.22&&im>2.4&&this.air>.08&&!this.wallUsed(h,'p')){ this.useWall(h,'p'); this.buf.jump=9; const k=1.75; v.x+=h.n.x*im*k; v.z+=h.n.z*im*k; v.y=7.2+this.s.pop*.16; this.trick=null; this.grab=null; this.f.set(v.x,0,v.z).normalize(); this.airT.push(this.add('Wall plant',320,{key:'plant'})); this.plantT=this.t; this.launchY=this.p.y; this.apex=this.p.y; this.air=.05; this.spin=0; this.emit('plant',{pc:h.pc}); this.touch(h.pc); return; } if((b&B.grind)&&along>3.2&&this.cool<0&&!this.wallUsed(h,'r')){ this.useWall(h,'r'); this.enterWall(h); return; } if(this.o.soft?im>16&&this.air>.25:im>SLAM+1.5&&im>hx*.86&&this.air>.06){ if(!this.o.noSlam){this.slam(h.n,im);return;} } v.x+=h.n.x*im*1.45; v.z+=h.n.z*im*1.45; if(im>2)this.boing(h.n,im); this.emit('bump',{s:im}); if(this.near(1.2)&&v.y>-6){v.y=Math.max(v.y,3);} } } }
     const dy=v.y*dt; const h=w.ray(this.p.x+v.x*dt,this.p.y+.75,this.p.z+v.z*dt,0,-1,0,.75-Math.min(0,dy)+.02,this.hit); this.p.addScaledVector(v,dt);
     if(h&&h.n.y>.12&&v.dot(h.n)<.3){ if(h.t<.05&&v.y>0)return; this.touchDown(h); return; }
     if(v.y>0){ const c=w.ray(this.p.x,this.p.y+.6,this.p.z,0,1,0,.7+dy,this.hit2); if(c)v.y=-.5; } }
@@ -187,11 +190,11 @@ export class Skater{
   innAt(r,s){ let j=0; while(j<r.seg.length-1&&r.seg[j+1].s<=s)j++; return r.inns[Math.min(j,r.inns.length-1)]; }
   touchDown(h){ const o=this.pre; this.wused.length=0; if(o&&!this.oll&&this.air<.036&&!this.vert&&!this.tr&&!this.trick&&!this.grab&&h.n.y>.5&&h.s!==13){ const v=this.v,n=h.n,k=v.dot(n); this.pre=null; this.coy=0; this.p.copy(h.p); this.up.copy(n); if(k<0)v.addScaledVector(n,-k); this.f.addScaledVector(n,-this.f.dot(n)).normalize(); this.st='ground'; this.man=o.m; this.manT=o.mt; this.bal=o.b; this.balV=o.bv; if(this.combo)this.combo.t=o.c; this.crouch=(this.bits&B.jump)?Math.max(o.cr,this.crouch):0; this.mat=h.m||0; this.surfId=h.s; this.pcOn=h.pc; return; }
     if(this.tr){ this.up.copy(h.n); this.f.addScaledVector(h.n,-this.f.dot(h.n)); if(this.f.lengthSq()<.02)this.f.copy(this.tr.n).negate(); this.f.normalize(); this.spin=0; this.tr=null; } const v=this.v,n=h.n; const im=-v.dot(n); this.p.copy(h.p); const t=v.clone().addScaledVector(n,-v.dot(n)); const sp=t.length(); const wasV=!!this.vert; const air=this.air;
-    if(this.trick&&this.trick.k<(this.trick.sp?.86:.74)){ this.p.addScaledVector(n,.05); this.bail('trick'); return; }
-    if(this.grab&&this.grabT>.25&&(this.bits&B.grab)){ this.p.addScaledVector(n,.05); this.bail('grab'); return; }
-    if(!wasV&&this.up.dot(n)<.25&&im>6){ this.bail('tilt'); return; }
+    if(this.trick&&this.trick.k<(this.trick.sp?.78:.60)){ this.p.addScaledVector(n,.05); this.bail('trick'); return; }
+    if(this.grab&&this.grabT>.25&&(this.bits&B.grab)&&im>9.5){ this.p.addScaledVector(n,.05); this.bail('grab'); return; }
+    if(!wasV&&this.up.dot(n)<.12&&im>8){ this.bail('tilt'); return; }
     let f=this.f.clone(); f.addScaledVector(n,-f.dot(n)); if(f.lengthSq()<.01)f.copy(t); f.normalize(); const vd=sp>1.2?t.clone().normalize():f.clone(); const a=Math.abs(signed(f,vd,n));
-    const off=Math.min(a,Math.PI-a); if(off>1.2&&sp>4.5&&Math.abs(this.spin)>.4&&(im>4||sp>9)){ this.bail('sideways'); return; }
+    const off=Math.min(a,Math.PI-a); if(off>1.38&&sp>6.5&&Math.abs(this.spin)>.4&&(im>6||sp>11)){ this.bail('sideways'); return; }
     const sketchy=off>.62&&Math.abs(this.spin)>.4;
     // name the spin
     const sp180=Math.round(Math.abs(this.spin)/Math.PI); const hgt=this.apex-Math.min(this.launchY,this.p.y);
@@ -199,11 +202,11 @@ export class Skater{
     else if(this.nol&&air>.35&&!this.airT.length&&this.oll)this.add('Nollie',100,{key:'nollie'});
     if(wasV&&hgt>2.6&&(this.airT.length||this.combo)){ const e=Math.round(hgt*40); this.add('Big air',e,{key:'bigair',nomult:true}); }
     if(this.combo&&!sketchy&&a<.1&&this.airT.length){ this.more(50); this.emit('clean',{}); } if(sketchy)this.emit('sketchy',{});
-    this.stats.air=Math.max(this.stats.air,air); if(a>Math.PI/2){this.flipSw();f.negate();} this.f.copy(sp>.5&&off<.16?vd:f); this.up.copy(n); const hard=n.y>.9?clamp((im-15)*.03,0,.3)*((this.bits&B.jump)?.4:1):0; this.v.copy(t).multiplyScalar(1-hard); this.lean=0; this.kap=0; this.susV+=clamp(im*.42,.6,8)*((this.bits&B.jump)?.7:1); this.wob=sketchy?1:clamp((im-13)*.06,0,.8); this.mat=h.m||0; const conv=clamp(im*.12*(n.y<.95&&n.y>.3?1:0),0,2.5); if(sp>.5)this.v.addScaledVector(vd,conv);
+    this.stats.air=Math.max(this.stats.air,air); if(a>Math.PI/2){this.flipSw();f.negate();} this.f.copy(sp>.5&&off<.16?vd:f); this.up.copy(n); const hard=n.y>.9?clamp((im-17)*.025,0,.22)*((this.bits&B.jump)?.4:1):0; this.v.copy(t).multiplyScalar(1-hard); this.lean=0; this.kap=0; this.susV+=clamp(im*.42,.6,8)*((this.bits&B.jump)?.7:1); this.wob=sketchy?1:clamp((im-13)*.06,0,.8); this.mat=h.m||0; const conv=clamp(im*.12*(n.y<.95&&n.y>.3?1:0),0,2.5); if(sp>.5)this.v.addScaledVector(vd,conv);
     this.vl=wasV?0:9; if(h.s===13){ this.bounce(Math.max(8.6,im*.96)); return; }
-    this.st='ground'; this.vert=null; this.trick=null; this.grab=null; this.grabDone=0; this.land=clamp(im/12,.25,1); this.touch(h.pc); if(this.combo)this.combo.t=0; this.emit('land',{s:im,surf:h.s,mat:h.m||0,off,air,from:this.from,to:this.p.clone()}); this.surfId=h.s; this.pcOn=h.pc; this.crouch=(this.bits&B.jump)?.3:0; this.pend=!(this.bits&B.jump)&&this.relT<.13&&this.buf.jump<.6?1:0; }
+    this.st='ground'; this.vert=null; this.trick=null; this.grab=null; this.grabDone=0; this.land=clamp(im/12,.25,1); this.touch(h.pc); if(this.combo)this.combo.t=0; this.emit('land',{s:im,surf:h.s,mat:h.m||0,off,air,from:this.from,to:this.p.clone()}); this.surfId=h.s; this.pcOn=h.pc; this.crouch=(this.bits&B.jump)?.3:0; this.pend=!(this.bits&B.jump)&&this.relT<.2&&this.buf.jump<.7?1:0; }
   // --- balance: unstable pendulum
-  balance(dt,inp,k){ const t=(this.man?this.manT:this.gt)||0; const st=this.s.bal+(this.o.bal||0); const lg=1+Math.max(0,(this.combo?this.combo.l.length:0)-20)*.02,grow=(2.3+t*.55)*k*(1.25-st*.055)*(this.hot?.75:1)*lg; this.balV+=(this.bal*grow*2.1+(this.rnd()-.5)*5.5*k+inp*(5.6+st*.12))*dt; this.balV*=Math.exp(-1.3*dt); this.bal+=this.balV*dt; if(t<.3)this.bal=clamp(this.bal,-.7,.7); }
+  balance(dt,inp,k){ const t=(this.man?this.manT:this.gt)||0; const st=this.s.bal+(this.o.bal||0); const lg=1+Math.max(0,(this.combo?this.combo.l.length:0)-20)*.02,grow=(1.75+t*.45)*k*(1.25-st*.055)*(this.hot?.75:1)*lg; this.balV+=(this.bal*grow*2.1+(this.rnd()-.5)*4.2*k+inp*(6.6+st*.12))*dt; this.balV*=Math.exp(-1.3*dt); this.bal+=this.balV*dt; if(t<.3)this.bal=clamp(this.bal,-.7,.7); }
   enterGrind(r,inn){ this.wused.length=0; const s=r.r.seg[r.j],v=this.v; let sp=v.dot(s.d); const cr=Math.hypot(v.x,v.z)>.5?(v.x*-s.d.z+v.z*s.d.x):0; const sg=Math.abs(sp)>1?Math.sign(sp):(this.f.dot(s.d)>=0?1:-1); const full=Math.hypot(v.x,v.z); sp=Math.max(Math.abs(sp),full*.72,5.2); const spn=Math.round(Math.abs(this.spin)/Math.PI); if(spn>0&&this.airT.length&&this.combo){const e=this.airT[0];e.n=spn*180+' '+e.n;const q=60*spn+Math.round(e.p*.3*spn);e.p+=q;this.combo.pts+=q;}
     const hg=r.r.hang; const sg2=hg?null:this.spec('grind')||(this.o.sig&&(this.bits&B.grab)?this.o.sig.rail:null); const g=hg?{n:'Line hang',p:170,yaw:0,pitch:0,h:0,hang:1}:sg2||GRINDS[this.dirKey()]||GRINDS['']; const rel=this.f.dot(s.d)*sg; if(rel<0)this.flipSw(); this.gr={r:r.r,j:r.j,s:r.s,sp,sg,g,inn}; this.gt=0; this.st='grind'; this.trick=null; this.grab=null; this.vert=null; this.bal=0; this.balV=clamp(cr*sg*.045,-.42,.42)+(this.rnd()-.5)*.22; this.gd=null; this.buf.grind=9; this.up.copy(Y); this.touch(r.r.pc); this.railHit=r.r; const nm=(this.sw?'Switch ':'')+g.n+(sg2||/slide|0|Smith|Feeble/.test(g.n)&&!/grind/.test(g.n)&&/50|5-0|Smith|Feeble/.test(g.n)?(sg2?'':' grind'):/Crooked/.test(g.n)?' grind':''); this.add(nm,g.p*(this.sw?1.2:1),{key:g.n,sp:!!sg2&&!g.sig}); if(r.r.name&&r.r.name!=='Coping'&&!this.named?.has(r.r.id)){ (this.named||(this.named=new Set())).add(r.r.id); this.add(r.r.name,250,{gap:true,nomult:true,raw:true}); } this.emit('grind',{k:r.r.k,rail:r.r}); this.grindStep(0); }
   grindStep(dt){ const g=this.gr,r=g.r,b=this.bits; this.gt+=dt; if(b&B.jump)this.crouch=Math.min(1,this.crouch+dt*2.6);

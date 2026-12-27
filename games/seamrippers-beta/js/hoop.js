@@ -10,7 +10,7 @@
   const pic = s => pics[s] || (pics[s] = new Promise(ok => { const i = new Image(); i.onload = () => ok(1); i.onerror = () => { delete pics[s]; ok(0); }; i.src = s; }));
   let u = 1, P = 1, lens = 0, show = 1, want = 0, sewn = 0, busy = false, src = '';
   const size = () => {
-    const vw = innerWidth, vh = innerHeight, tall = vw / vh < .8, W = tall ? 9 : 16, H = tall ? 16 : 9; u = Math.max(vw / W, vh / H);
+    const vw = innerWidth, vh = innerHeight, tall = vw / vh < .8, W = tall ? 9 : 16, H = tall ? 16 : 9; u = Math.max(vw / W, vh / H) * 1.05;
     const s = 'art/sew/' + (tall ? 'tall' : Math.max(vw, vh) * Math.min(2, devicePixelRatio || 1) > 1800 ? 'table-4k' : 'table') + '.webp'; if (s !== src) { src = s; pic(s).then(() => { A.src = B.src = s; el.classList.add('on'); }); }
     for (const q of [A, B]) { q.style.width = W * u + 'px'; q.style.height = H * u + 'px'; } over.style.width = over.style.height = DISC * u + 'px';
     const r = RI * u; A.style.webkitMaskImage = A.style.maskImage = `radial-gradient(circle at center,transparent ${r - 1}px,#000 ${r + 1}px)`; B.style.clipPath = `circle(${r + 2}px at center)`; document.documentElement.style.setProperty('--hr', 3.5 * u + 'px'); draw();
@@ -32,12 +32,14 @@
     get busy() { return busy; }, get up() { return P > .3; },
     progress(k, t) { want = Math.max(want, clamp(k)); if (t) say.textContent = t; },
     // the first page: the logo, and a line asking for a press
-    async splash(t) { want = 1; say.textContent = t; el.classList.add('ask'); await new Promise(ok => { const l = ['keydown', 'pointerup']; const f = e => { if (e.type === 'keydown') e.preventDefault(); e.stopPropagation(); l.forEach(q => removeEventListener(q, f, true)); clearInterval(pad); ok(); }; l.forEach(q => addEventListener(q, f, true)); let was = true; const pad = setInterval(() => { try { const on = [...navigator.getGamepads()].some(p => p && p.buttons.some(b => b.pressed)); if (on && !was) f({ type: 'pad', stopPropagation() { } }); was = on; } catch (e) { } }, 40); }); el.classList.remove('boot', 'ask'); ring.style.webkitMaskImage = ring.style.maskImage = 'none'; },
+    async splash(t) { want = 1; say.textContent = t; el.classList.add('ask'); await new Promise(ok => { const l = ['keydown', 'pointerup']; const f = e => { if (e.type === 'keydown') e.preventDefault(); e.stopPropagation(); l.forEach(q => removeEventListener(q, f, true)); clearInterval(pad); /* the same tap must not also press what appears under the finger */ const eat = q => { q.stopPropagation(); q.preventDefault(); }; addEventListener('click', eat, true); setTimeout(() => removeEventListener('click', eat, true), 450); ok(); }; l.forEach(q => addEventListener(q, f, true)); let was = true; const pad = setInterval(() => { try { const on = [...navigator.getGamepads()].some(p => p && p.buttons.some(b => b.pressed)); if (on && !was) f({ type: 'pad', stopPropagation() { } }); was = on; } catch (e) { } }, 40); }); el.classList.remove('boot', 'ask'); ring.style.webkitMaskImage = ring.style.maskImage = 'none'; },
     // the hoop stays on the table and a picture is sewn in it
     async table(n) { el.classList.remove('boot'); el.classList.add('title'); P = 1; lens = 0; busy = false; stitch(); const id = this.n = (this.n || 0) + 1; if (show > 0 && sign.src.indexOf('/' + n + '.webp') < 0) await run(90, q => { show = 1 - q; }); if (id !== this.n) return; await setSign(n); if (id !== this.n) return; await run(160, q => { show = q; }); },
+    // the plain table with nothing in the middle, for the screen that lays all nine games on it
+    many() { this.n = (this.n || 0) + 1; el.classList.remove('boot', 'go'); el.classList.add('title', 'many'); P = 1; lens = 0; busy = false; show = 1; draw(); },
     // go somewhere. work() loads it and ready() says when it can be shown
     async cut(n, work, ready) {
-      if (TEST || busy) { work(); return; } busy = true; el.classList.remove('title', 'boot'); el.classList.add('cut'); say.textContent = '';
+      if (TEST || busy) { work(); return; } busy = true; el.classList.remove('title', 'boot', 'many'); el.classList.add('cut'); say.textContent = '';
       try {
         if (P < .5) { show = 0; lens = 1; stitch(); setSign(n); await run(calm ? 160 : 430, q => { P = q; }); P = 1; await run(140, q => { lens = 1 - q; }); await setSign(n); await run(150, q => { show = q; }); } else if (sign.src.indexOf('/' + n + '.webp') < 0) { await run(100, q => { show = 1 - q; }); await setSign(n); await run(150, q => { show = q; }); }
         await frames(2); const t0 = performance.now(); work(); await frames(2); while (performance.now() - t0 < 9000 && ready && !ready()) await wait(40); const left = 650 - (performance.now() - t0); if (left > 0) await wait(left);
@@ -45,7 +47,7 @@
       } finally { P = 0; lens = 1; show = 1; busy = false; el.classList.remove('cut', 'go'); draw(); }
     },
     // put it away at once, for screens that need the 3D view behind them
-    drop() { this.n = (this.n || 0) + 1; el.classList.remove('title', 'go'); P = 0; lens = 1; show = 1; draw(); },
+    drop() { this.n = (this.n || 0) + 1; el.classList.remove('title', 'go', 'many'); P = 0; lens = 1; show = 1; draw(); },
     preload(l) { (async () => { for (const n of l) await pic('art/sew/' + n + '.webp'); })(); }
   };
   if (TEST) { P = 0; el.remove(); return; }
