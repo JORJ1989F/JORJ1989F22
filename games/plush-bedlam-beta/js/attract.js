@@ -12,7 +12,7 @@ const Demo={on:0,n:0,t:0,len:75,job:null,ok:id=>['title','help','opt','goals'].i
  /* hands the stage back; anything half built is thrown away first */
  async stop(){if(!this.on)return;this.on=0;this.n++;document.body.classList.remove('demo');const j=this.job;if(j)await j.catch(()=>{});Game.end();UI.showHud(0);View.C.clearViewOffset();View.U.fade.value=0;this.out=this.up=0;Voice.stop();$('#tags').innerHTML='';this.sound()},
  step(dt){if(!this.on)return;const f=View.U.fade;if(this.out)f.value=Math.min(1,f.value+dt*3);else if(this.up&&f.value>0)f.value=Math.max(0,f.value-dt*1.3);if(!Game.live||this.making)return;this.t+=dt;if(this.t>this.len)this.next();
-  const C=View.C,w=innerWidth,h=innerHeight;if(w>h*1.15)C.setViewOffset(w,h,-w*.17,0,w,h);else C.setViewOffset(w,h,0,h*.20,w,h)}};
+  const C=View.C,w=Box.w,h=Box.h;if(w>h*1.15)C.setViewOffset(w,h,-w*.17,0,w,h);else C.setViewOffset(w,h,0,h*.20,w,h)}};
 {const S0=UI.load,C0=UI.call,Y0=UI.say,W0=UI.warn,G0=UI.go,F0=UI.fight,Q0=UI.quit,L0=UI.lower,M0=UI.meter,P0=UI.pause,H0=UI.hint,T0=UI.tag,V0=Game.win,X0=Game.press,N0=UI.count,U0=Snd.init;const q=f=>function(...a){if(Demo.on)return;return f.apply(this,a)};
  const O0=UI.show;Object.assign(UI,{show(id){if(Demo.on&&id==='')return;return O0.call(this,id)},load(...a){if(Demo.on&&!Demo.first)return;return S0.apply(this,a)},call:q(C0),say:q(Y0),warn:q(W0),lower:q(L0),meter:q(M0),pause:q(P0),hint:q(H0),tag:q(T0),count:q(N0),
   async fight(o){this.busy=1;await Demo.stop();return F0.call(this,o)},

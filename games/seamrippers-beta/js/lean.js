@@ -8,7 +8,9 @@ const C=THREE.ShaderChunk;
 // shared by every material, so one change reaches them all
 export const LU={ uEc:{value:null}, uSn:{value:null}, uSf:{value:null}, uFr:{value:0}, uSk:{value:new THREE.Vector2(1/1024,1.7)}, uFk:{value:1/1024} };
 // hq: the fuller version, for graphics cards. Changed only while a level loads
-export const LQ={hq:0};
+export const LQ={hq:0,plain:0};
+// the plainest setting leaves off the coat of varnish and the cloth sheen: fewer kinds of shader to build, and a cheaper one for every pixel
+for(const k of ['clearcoat','sheen']){ const d=Object.getOwnPropertyDescriptor(THREE.MeshPhysicalMaterial.prototype,k); Object.defineProperty(THREE.MeshPhysicalMaterial.prototype,k,{get:d.get,set(v){ d.set.call(this,LQ.plain?0:v); },configurable:true}); }
 // things that move by themselves, so the frame can follow them: each has a number, written where its picture is
 export const MOV=new Array(11).fill(null);
 export const slot=o=>{ const i=MOV.indexOf(null); if(i<0)return 1; MOV[i]=o; return i+2; };
@@ -34,7 +36,11 @@ C.shadowmap_pars_fragment+=`
    { float bs=0.,bn=0.; vec2 W=uSk.xx*24.; for(int i=0;i<8;i++){ float t=a+float(i)*2.39996,r=sqrt((float(i)+.5)/8.); float z=unpackRGBAToDepth(textureLod(directionalShadowMap[0],c.xy+vec2(cos(t),sin(t))*r*W,0.)); if(z<c.z-.0012*r){bs+=z;bn+=1.;} }
     if(bn>.5){ float pen=clamp((c.z-bs/bn)*.075,uSk.x*1.1,uSk.x*20.); s=0.; for(int i=0;i<9;i++){ float t=a*1.7+float(i)*2.39996,r=sqrt((float(i)+.5)/9.)*pen; s+=textureLod(uSn,vec3(c.xy+vec2(cos(t),sin(t))*r,c.z-.35*r),0.); } s*=.1111111; } }
   #else
+   #ifdef LEAN_PLAIN
+   s=textureLod(uSn,vec3(c.xy,c.z),0.);
+  #else
    q*=uSk.x*uSk.y; vec2 p=vec2(-q.y,q.x)*.55; s=.25*(textureLod(uSn,vec3(c.xy+q,c.z),0.)+textureLod(uSn,vec3(c.xy-q,c.z),0.)+textureLod(uSn,vec3(c.xy+p,c.z),0.)+textureLod(uSn,vec3(c.xy-p,c.z),0.));
+  #endif
   #endif
   }
   #if NUM_DIR_LIGHT_SHADOWS==2
@@ -111,8 +117,12 @@ vec3 iblIrradiance=vec3(0.),irradiance=ambientLightColor,radiance=vec3(0.),clear
 swap('lights_fragment_maps',`
 #ifdef USE_ENVMAP
  iblIrradiance=textureLod(uEc,(vec4(geometryNormal,0.)*viewMatrix).xyz,5.).rgb*envMapIntensity;
+#ifdef LEAN_PLAIN
+ radiance=iblIrradiance;
+#else
  radiance=textureLod(uEc,(vec4(mix(reflect(-geometryViewDir,geometryNormal),geometryNormal,lnA),0.)*viewMatrix).xyz,5.*sqrt(material.roughness)).rgb*envMapIntensity;
  radiance=max(radiance,iblIrradiance*.5);
+#endif
  #ifdef USE_CLEARCOAT
  clearcoatRadiance=textureLod(uEc,(vec4(reflect(-geometryViewDir,geometryClearcoatNormal),0.)*viewMatrix).xyz,5.*sqrt(material.clearcoatRoughness)).rgb*envMapIntensity;
  #endif
@@ -132,8 +142,8 @@ swap('lights_fragment_end',`
 
 // ---- switching it on. Every standard material gets it by itself; one with a shader of its own calls lean() from inside it
 const orm=m=>!!(m&&m.roughnessMap&&m.metalnessMap===m.roughnessMap&&(!m.aoMap||m.aoMap===m.roughnessMap));
-export function lean(s,m,more=''){ Object.assign(s.uniforms,LU); const v=m?.userData?.vid; if(v)s.uniforms.uVid=v; const d='#define LEAN\n'+(LQ.hq?'#define LEAN_HQ\n':'')+(orm(m)?'#define ORM1\n':'')+more; s.vertexShader='#define LEAN\n'+s.vertexShader; s.fragmentShader=d+(v?'uniform float uVid;\n':'')+(v?s.fragmentShader.replace('#include <opaque_fragment>','#include <opaque_fragment>\n gl_FragColor.a=opacity<.999?gl_FragColor.a:uVid;'):s.fragmentShader); }
-export const leanKey=m=>'L'+LQ.hq+(orm(m)?'o':'')+(m?.userData?.vid?'v':'');
+export function lean(s,m,more=''){ Object.assign(s.uniforms,LU); const v=m?.userData?.vid; if(v)s.uniforms.uVid=v; const d='#define LEAN\n'+(LQ.hq?'#define LEAN_HQ\n':LQ.plain?'#define LEAN_PLAIN\n':'')+(orm(m)?'#define ORM1\n':'')+more; s.vertexShader='#define LEAN\n'+s.vertexShader; s.fragmentShader=d+(v?'uniform float uVid;\n':'')+(v?s.fragmentShader.replace('#include <opaque_fragment>','#include <opaque_fragment>\n gl_FragColor.a=opacity<.999?gl_FragColor.a:uVid;'):s.fragmentShader); }
+export const leanKey=m=>'L'+LQ.hq+LQ.plain+(orm(m)?'o':'')+(m?.userData?.vid?'v':'');
 const plain=THREE.MeshStandardMaterial.prototype.onBeforeCompile=function(s){ lean(s,this); };
 THREE.MeshStandardMaterial.prototype.customProgramCacheKey=function(){ return leanKey(this)+(this.onBeforeCompile===plain?'':this.onBeforeCompile.toString()); };
 
@@ -147,7 +157,10 @@ void main(){ vec2 q=v*2.-1.; vec3 d=f==0?vec3(1.,-q.y,-q.x):f==1?vec3(-1.,-q.y,q
   cq.material=m; const o=R.getRenderTarget(),face=R.getActiveCubeFace(),mip=R.getActiveMipmapLevel(),ac=R.autoClear; R.autoClear=false; for(let l=0;l<L;l++)for(let f=0;f<6;f++){ m.uniforms.f.value=f; m.uniforms.r.value=Math.min(1,(l/5)**2); R.setRenderTarget(rt,f,l); R.render(cs,cc); } R.setRenderTarget(o,face,mip); R.autoClear=ac; m.dispose(); return rt; }
 
 // let go of everything a place or a rider put on the graphics chip. Pictures shared between places stay
-export function letGo(root,keep){ const own=new Set(Object.values(keep||{})); root.traverse(o=>{ if(o.geometry)o.geometry.dispose(); if(o.isInstancedMesh)o.dispose(); for(const m of o.material?[o.material].flat():[])if(!own.has(m))m.dispose(); }); }
+export function letGo(root,keep){ const own=new Set(Object.values(keep||{})); root.traverse(o=>{ if(o.geometry)o.geometry.dispose(); if(o.isInstancedMesh)o.dispose(); for(const m of o.material?[o.material].flat():[])if(!own.has(m)){ if(m.map?.userData.own)m.map.dispose(); m.dispose(); } }); }
+// on the plainest setting only the riders throw a real shadow: drawing the whole room a second time from the sun was a third of every frame
+// and surfaces keep their colours but not their fine relief, which nobody can see at this size
+export const plainly=sc=>{ if(LQ.plain)sc.traverse(o=>{ if(o.castShadow&&!o.isLight)o.castShadow=false; /* the big shafts of dusty light cover half the picture */ if(o.material?.fragmentShader?.includes('abs(dot(normalize(n)'))o.layers.disableAll(); for(const m of o.material?[o.material].flat():[])if(m.normalMap&&m.onBeforeCompile===plain){ m.normalMap=null; m.needsUpdate=true; } }); };
 
 // ---- shadow pictures that the chip can filter by itself
 export function shadowMap(l,size){ const m=new THREE.WebGLRenderTarget(size,size,{minFilter:THREE.NearestFilter,magFilter:THREE.NearestFilter}); const d=new THREE.DepthTexture(size,size,THREE.UnsignedIntType); d.compareFunction=THREE.LessEqualCompare; d.minFilter=d.magFilter=THREE.LinearFilter; m.depthTexture=d; m.texture.name=l.name+'.shadowMap'; l.shadow.mapSize.set(size,size); l.shadow.map=m; l.shadow.camera.updateProjectionMatrix(); return d; }

@@ -4,6 +4,7 @@
    Produced by Jack Orville Rose Jr */
 (() => {
   'use strict';
+  const BW = () => window.Box ? Box.w : innerWidth, BH = () => window.Box ? Box.h : innerHeight;
   const RI = 3.06, DISC = 6.75, ART = ((document.currentScript && document.currentScript.dataset.base) || '') + 'art/sew/', $ = id => document.getElementById(id), el = $('hoop'), A = $('hp-a'), B = $('hp-b'), over = $('hp-over'), ring = $('hp-ring'), sign = $('hp-sign'), ndl = $('hp-ndl'), say = $('hp-say'), world = $('c');
   const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), io = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2, wait = ms => new Promise(r => setTimeout(r, ms)), frames = n => new Promise(r => { const f = () => n-- > 0 ? requestAnimationFrame(f) : r(); f(); });
   let calm = false; try { const q = matchMedia('(prefers-reduced-motion: reduce)'); calm = q.matches; q.addEventListener('change', e => { calm = e.matches; }); } catch (e) { }
@@ -11,7 +12,7 @@
   const pic = s => pics[s] || (pics[s] = new Promise(ok => { const i = new Image(); i.onload = () => ok(1); i.onerror = () => { delete pics[s]; ok(0); }; i.src = s; }));
   let u = 1, P = 1, lens = 0, show = 1, want = 0, sewn = 0, busy = false, src = '';
   const size = () => {
-    const vw = innerWidth, vh = innerHeight, tall = vw / vh < .8, W = tall ? 9 : 16, H = tall ? 16 : 9; u = Math.max(vw / W, vh / H) * 1.05;
+    const vw = BW(), vh = BH(), tall = vw / vh < .8, W = tall ? 9 : 16, H = tall ? 16 : 9; u = Math.max(vw / W, vh / H) * 1.05;
     const s = ART + (tall ? 'tall' : Math.max(vw, vh) * Math.min(2, devicePixelRatio || 1) > 1800 ? 'table-4k' : 'table') + '.webp'; if (s !== src) { src = s; pic(s).then(() => { A.src = B.src = s; el.classList.add('on'); }); }
     for (const q of [A, B]) { q.style.width = W * u + 'px'; q.style.height = H * u + 'px'; } over.style.width = over.style.height = DISC * u + 'px';
     const r = RI * u; A.style.webkitMaskImage = A.style.maskImage = `radial-gradient(circle at center,transparent ${r - 1}px,#000 ${r + 1}px)`; B.style.clipPath = `circle(${r + 2}px at center)`; document.documentElement.style.setProperty('--hr', 3.5 * u + 'px'); draw();
@@ -19,9 +20,9 @@
   // P: 0 = in the world, 1 = the hoop lies on the table. lens: how much of the world still shows in it
   function draw() {
     const idle = P <= 0 && !busy; el.style.visibility = idle ? 'hidden' : 'visible'; if (idle) { world.style.transform = ''; return; }
-    const R1 = RI * u, R0 = Math.hypot(innerWidth, innerHeight) / 2 * 1.04, e = calm ? 1 : io(P), R = Math.exp(Math.log(R0) + (Math.log(R1) - Math.log(R0)) * e), k = R / R1, t = `translate(-50%,-50%) scale(${k.toFixed(5)})`;
+    const R1 = RI * u, R0 = Math.hypot(BW(), BH()) / 2 * 1.04, e = calm ? 1 : io(P), R = Math.exp(Math.log(R0) + (Math.log(R1) - Math.log(R0)) * e), k = R / R1, t = `translate(-50%,-50%) scale(${k.toFixed(5)})`;
     A.style.transform = B.style.transform = over.style.transform = t; A.style.opacity = calm ? 1 - lens : 1; B.style.opacity = 1 - lens; sign.style.opacity = show; ring.style.opacity = ndl.style.opacity = Math.max(show, 1 - lens);
-    world.style.transform = calm || lens <= 0 ? '' : `scale(${(1 + (Math.min(1, R1 * 2.25 / Math.min(innerWidth, innerHeight)) - 1) * e).toFixed(5)})`;
+    world.style.transform = calm || lens <= 0 ? '' : `scale(${(1 + (Math.min(1, R1 * 2.25 / Math.min(BW(), BH())) - 1) * e).toFixed(5)})`;
   }
   const run = (ms, f) => new Promise(ok => { const t0 = performance.now(); const go = t => { const q = clamp((t - t0) / ms); f(q); draw(); if (q < 1) requestAnimationFrame(go); else ok(); }; requestAnimationFrame(go); });
   const setSign = async n => { const s = ART + n + '.webp'; if (!await pic(s)) return; sign.src = s; try { await sign.decode(); } catch (e) { } };
@@ -42,9 +43,9 @@
     async cut(n, work, ready) {
       if (TEST || busy) { work(); return; } busy = true; el.classList.remove('title', 'boot', 'many'); el.classList.add('cut'); say.textContent = '';
       try {
-        if (P < .5) { show = 0; lens = 1; stitch(); setSign(n); await run(calm ? 160 : 430, q => { P = q; }); P = 1; await run(140, q => { lens = 1 - q; }); await setSign(n); await run(150, q => { show = q; }); } else if (sign.src.indexOf('/' + n + '.webp') < 0) { await run(100, q => { show = 1 - q; }); await setSign(n); await run(150, q => { show = q; }); }
-        await frames(2); const t0 = performance.now(); work(); await frames(2); while (performance.now() - t0 < 9000 && ready && !ready()) await wait(40); const left = 650 - (performance.now() - t0); if (left > 0) await wait(left);
-        await run(120, q => { show = 1 - q; }); await run(170, q => { lens = q; }); await run(calm ? 160 : 460, q => { P = 1 - q; });
+        if (P < .5) { show = 0; lens = 1; stitch(); setSign(n); await run(calm ? 120 : 220, q => { P = q; }); P = 1; await run(70, q => { lens = 1 - q; }); await setSign(n); await run(80, q => { show = q; }); } else if (sign.src.indexOf('/' + n + '.webp') < 0) { await run(60, q => { show = 1 - q; }); await setSign(n); await run(80, q => { show = q; }); }
+        await frames(2); const t0 = performance.now(); work(); await frames(2); while (performance.now() - t0 < 9000 && ready && !ready()) await wait(40); const left = 180 - (performance.now() - t0); if (left > 0) await wait(left);
+        await run(60, q => { show = 1 - q; }); await run(90, q => { lens = q; }); await run(calm ? 120 : 240, q => { P = 1 - q; });
       } finally { P = 0; lens = 1; show = 1; busy = false; el.classList.remove('cut', 'go'); draw(); }
     },
     // put it away at once, for screens that need the 3D view behind them

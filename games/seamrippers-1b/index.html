@@ -11,7 +11,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#24447a">
 <link rel="icon" href="art/icon-180.png"><link rel="apple-touch-icon" href="art/icon-180.png">
-<link rel="modulepreload" href="./vendor/three.module.min.js">
+<link rel="modulepreload" href="./vendor/three.module.min.js?v=2">
 <link rel="preload" as="fetch" href="./cast.json" crossorigin><link rel="preload" as="fetch" href="./props.json" crossorigin><link rel="preload" as="fetch" href="./moves.json" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="./fonts/bagel-fat-one.woff2" crossorigin><link rel="preload" as="font" type="font/woff2" href="./fonts/figtree-700.woff2" crossorigin>
 <style>
@@ -21,43 +21,52 @@ html,body{height:100%}
 body{margin:0;background:#9cc7e0;color:var(--milk);font:500 16px/1.45 Figtree,system-ui,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none}
 canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
 h1,h2,.trick,.score{font-family:"Bagel Fat One","Arial Black",sans-serif;font-weight:400;line-height:1.05;margin:0}
-h1{font-size:clamp(26px,4.4vw,46px)}
-body::after{content:'';position:fixed;inset:0 0 auto;height:150px;background:linear-gradient(#2a1c1eb0,#2a1c1e00);pointer-events:none}
+h1{font-size:clamp(26px,4.4cqw,46px)}
+#box::after{content:'';position:fixed;inset:0 0 auto;height:150px;background:linear-gradient(#2a1c1eb0,#2a1c1e00);pointer-events:none}
 .top,.tabs{z-index:1}
-.top{position:fixed;left:20px;top:16px;text-shadow:0 2px 10px #0007;pointer-events:none;max-width:60vw}
+.top{position:fixed;left:20px;top:16px;text-shadow:0 2px 10px #0007;pointer-events:none;max-width:60cqw}
 .top p{margin:4px 0 0}
 button{font:700 16px Figtree,sans-serif;border:0;border-radius:999px;min-height:44px;padding:0 18px;background:var(--milk);color:var(--ink);cursor:pointer;touch-action:manipulation}
 button:focus-visible{outline:3px solid var(--hay);outline-offset:2px}
-.tabs{position:fixed;right:16px;top:16px;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;max-width:46vw}
+.tabs{position:fixed;right:16px;top:16px;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;max-width:46cqw}
 .tabs [aria-pressed=true]{background:var(--pink)}
-.hud{position:fixed;left:20px;bottom:18px;text-shadow:0 2px 10px #0009;pointer-events:none;max-width:56vw}
-.score{font-size:clamp(28px,4.5vw,48px)}.trick{font-size:clamp(17px,2.5vw,28px);color:var(--hay);min-height:1.2em}
+.hud{position:fixed;left:20px;bottom:18px;text-shadow:0 2px 10px #0009;pointer-events:none;max-width:56cqw}
+.score{font-size:clamp(28px,4.5cqw,48px)}.trick{font-size:clamp(17px,2.5cqw,28px);color:var(--hay);min-height:1.2em}
 .pad{position:fixed;right:16px;bottom:18px;display:grid;grid-template-columns:repeat(2,minmax(84px,1fr));gap:8px}
 .steer{position:fixed;left:16px;bottom:140px;display:none;gap:8px}
 @media(pointer:coarse){.steer{display:flex}}
-.card{position:fixed;right:16px;bottom:18px;width:min(380px,calc(100vw - 32px));max-height:58vh;overflow:auto;background:var(--milk);color:var(--ink);border-radius:22px;padding:20px}
+.card{position:fixed;right:16px;bottom:18px;width:min(380px,calc(100cqw - 32px));max-height:58cqh;overflow:auto;background:var(--milk);color:var(--ink);border-radius:22px;padding:20px}
 .card h2{font-size:24px}.card p{margin:8px 0 12px}
 .emo{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}.emo button{background:var(--pink);padding:0 14px}
 .card ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .card li{border-radius:12px;padding:8px 12px;color:#fff;font-weight:700}
 .card li small{display:block;font-size:13px;font-weight:500}
 .demo{position:fixed;left:16px;right:16px;bottom:16px;z-index:1;text-shadow:0 2px 12px #000a}
-.demo h2{font-size:clamp(28px,5.4vw,56px)}.demo p{margin:4px 0 12px;font-weight:700;font-size:18px;color:var(--hay)}
+.demo h2{font-size:clamp(28px,5.4cqw,56px)}.demo p{margin:4px 0 12px;font-weight:700;font-size:18px;color:var(--hay)}
 .reel{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}.reel button{flex:none;padding:0 14px;background:#fff8ecd9}.reel [aria-current=true]{background:var(--pink)}
-body.dm::before{content:'';position:fixed;inset:auto 0 0;height:240px;z-index:1;background:linear-gradient(#2a1c1e00,#2a1c1ecc);pointer-events:none}
-.step{position:fixed;left:20px;top:clamp(96px,15vh,118px);display:flex;gap:6px;z-index:1}.step button{min-height:38px;padding:0 14px;background:#fff8ecd9}.step #prev,.step #next{font-size:22px;padding:0 16px}.step [aria-pressed=true]{background:var(--hay)}
+body.dm #box::before{content:'';position:fixed;inset:auto 0 0;height:240px;z-index:1;background:linear-gradient(#2a1c1e00,#2a1c1ecc);pointer-events:none}
+.step{position:fixed;left:20px;top:clamp(96px,15cqh,118px);display:flex;gap:6px;z-index:1}.step button{min-height:38px;padding:0 14px;background:#fff8ecd9}.step #prev,.step #next{font-size:22px;padding:0 16px}.step [aria-pressed=true]{background:var(--hay)}
 .two{display:grid;grid-template-columns:3fr 2fr;gap:6px;margin:4px 0 10px}select,input{font:600 16px Figtree,sans-serif;min-height:44px;border:2px solid #2a1c1e33;border-radius:12px;padding:0 10px;background:#fff;color:var(--ink);width:100%}.card label{font-weight:700}.dim{font-size:15px;color:#6a5450}
-dialog{border:0;padding:0;background:#24447a;color:var(--milk);width:min(1100px,100vw);max-width:none;height:min(860px,100dvh);max-height:none;border-radius:22px;margin:auto}dialog[open]{display:flex;flex-direction:column}dialog::backdrop{background:#0b1220b8}
+dialog{border:0;padding:0;background:#24447a;color:var(--milk);width:min(1100px,100cqw);max-width:none;height:min(860px,100cqh);max-height:none;border-radius:22px;margin:auto}dialog[open]{display:flex;flex-direction:column}dialog::backdrop{background:#0b1220b8}
 .ph{display:flex;gap:8px;align-items:center;padding:16px;flex-wrap:wrap}.ph h2{font-size:26px;margin-right:auto}.ph input{flex:1 1 200px;width:auto}
 .grid{flex:1;overflow-y:auto;padding:0 16px 20px;display:grid;grid-template-columns:repeat(auto-fill,minmax(136px,1fr));gap:10px;align-content:start;grid-auto-rows:max-content}
 .grid button{border-radius:14px;padding:0 0 8px;min-height:0;display:block;text-align:center;overflow:hidden;background:var(--milk);line-height:1.2}.grid button[aria-current=true]{background:var(--pink)}.grid i{display:block;aspect-ratio:4/3;background:url(thumbs.webp) 0 0/1800% 1900%;margin-bottom:6px}.grid b{display:block;font-size:14px;padding:0 6px}.grid small{font-size:13px;font-weight:500;color:#6a5450}
-#busy{position:fixed;inset:auto 0 45%;margin:auto;width:max-content;max-width:90vw;background:var(--milk);color:var(--ink);border-radius:999px;padding:12px 22px;font-weight:700;z-index:3}
-body.sm{background:#24447a repeating-linear-gradient(45deg,#ffffff0a 0 3px,#0000 3px 6px)}body.sm canvas{width:57.7vw;height:57.7vh;left:21.15vw;top:21.15vh;border-radius:18px;outline:3px dashed #fff1d0;outline-offset:7px}body.sm::after,body.dm.sm::before{display:none}
-@media(max-aspect-ratio:1/1){body.sm canvas{width:92vw;height:36.2vh;left:4vw;top:27vh}}
-@media(max-width:600px){dialog{border-radius:0;height:100dvh}.step{top:112px;left:14px}.top{left:14px;max-width:54vw}.top h1{font-size:22px}.top p{font-size:14px;line-height:1.3}.tabs{right:10px;max-width:42vw;gap:5px}.tabs button{padding:0 13px}.ph h2{flex:1 1 100%}}
+#busy{position:fixed;inset:auto 0 45%;margin:auto;width:max-content;max-width:90cqw;background:var(--milk);color:var(--ink);border-radius:999px;padding:12px 22px;font-weight:700;z-index:3}
+@container (max-width:600px){.step{top:112px;left:14px}.top{left:14px;max-width:54cqw}.top h1{font-size:22px}.top p{font-size:14px;line-height:1.3}.tabs{right:10px;max-width:42cqw;gap:5px}.tabs button{padding:0 13px}.ph h2{flex:1 1 100%}}@media (max-width:600px){dialog{border-radius:0;height:100dvh}}
 [hidden]{display:none!important}
+/* the box: the whole game on a third of the page (../seamrippers-beta/js/box.js) */
+#box{position:fixed;inset:0;overflow:hidden;container-type:size;contain:strict}
+.bx3 body,body.sm{background:#24447a repeating-linear-gradient(45deg,#ffffff0a 0 3px,#0000 3px 6px)}
+.bx3 #box{inset:auto;left:21.13%;top:21.13%;width:57.74%;height:57.74%;border-radius:14px;outline:3px dashed #fff1d0;outline-offset:7px}
+.bx3 dialog{width:57.74vw;height:57.74vh;border-radius:14px}.bx3 dialog::backdrop{background:none}
+/* a phone keeps its buttons full size and only the picture shrinks */
+body.sm canvas{width:57.7vw;height:57.7vh;left:21.15vw;top:21.15vh;border-radius:18px;outline:3px dashed #fff1d0;outline-offset:7px}body.sm #box::after,body.dm.sm #box::before{display:none}
+@media(max-aspect-ratio:1/1){body.sm canvas{width:92vw;height:36.2vh;left:4vw;top:27vh}}
+@container (max-height:480px) and (orientation:landscape){h1{font-size:24px}button{min-height:36px;font-size:15px;padding:0 14px}.step{top:92px}.step button{min-height:32px}.demo h2{font-size:28px}.demo p{margin:2px 0 8px;font-size:16px}.score{font-size:30px}.card{padding:14px;max-height:62cqh;width:330px}.top p{font-size:14px}}
 </style>
-<link rel="stylesheet" href="seam1b.css?v=1.0"></head><body>
+<link rel="stylesheet" href="seam1b.css?v=1.1"></head><body>
+<script src="../seamrippers-beta/js/box.js?v=0.9.10"></script>
+<div id="box">
 <canvas id="c" aria-label="3D skate level with a plush cow skateboarding"></canvas>
 <div class="top"><b class="game">Seamrippers <i>1B</i></b><h1 id="who">Field Expert Bev</h1><p id="hint">Arrows steer, Space to ollie, then J flip, K grab, L grind</p></div>
 <div class="tabs"><button id="castb" aria-haspopup="dialog">Cast</button><button id="demo" aria-pressed="true">Demo</button><button id="skate" aria-pressed="false">Play</button><button id="meet" aria-pressed="false">Meet</button></div>
@@ -67,23 +76,26 @@ body.sm{background:#24447a repeating-linear-gradient(45deg,#ffffff0a 0 3px,#0000
 <div class="steer" id="steer"><button data-k="ArrowLeft">Left</button><button data-k="ArrowRight">Right</button></div>
 <div class="pad" id="pad"><button data-k="KeyJ">Flip</button><button data-k="KeyK">Grab</button><button data-k="KeyL">Grind</button><button data-k="Space">Ollie</button><button data-k="ArrowDown" style="grid-column:1/-1;background:var(--hay)">Just stand there</button></div>
 <div class="card" id="card" hidden><h2 id="ct"></h2><p id="cb"></p><div class="emo"><button data-e="blink">Blink</button><button data-e="smile">Smile</button><button data-e="wiggle">Wiggle nose</button><button data-e="wave">Wave</button><button data-e="dance">Dance</button></div><div id="mvbox" hidden><label for="mvs">Every move</label><div class="two"><select id="mvs"></select><select id="mds" aria-label="Mood"></select></div></div><p id="cd" class="dim"></p><ul id="snacks"></ul></div>
-<dialog id="pick" aria-label="Choose an animal"><div class="ph"><h2>Pick a rider</h2><input id="q" type="search" placeholder="Search 326 animals" autocomplete="off" aria-label="Search the cast"><button id="rand">Surprise me</button><button id="shut">Close</button></div><div class="grid" id="grid"></div></dialog>
 <div id="hoop" class="boot" role="status">
   <img id="hp-a" alt=""><img id="hp-b" alt="">
   <div id="hp-over"><img id="hp-ring" src="../seamrippers-beta/art/sew/ring.webp" alt=""><img id="hp-sign" src="../seamrippers-beta/art/sew/g1b.webp" alt="Seamrippers 1B"><img id="hp-ndl" src="../seamrippers-beta/art/sew/needle.webp" alt=""></div>
   <div id="hp-tag"><b id="hp-nine">Seamrippers <i>1B</i></b><span id="hp-say">Fluffing the cow…</span><small>Produced by Jack Orville Rose Jr</small></div>
 </div>
 <div id="busy" role="status" hidden></div>
-<script src="../seamrippers-beta/js/hoop.js?v=0.9.9" data-base="../seamrippers-beta/"></script>
-<script src="seam1b.js?v=1.0"></script>
+</div>
+<dialog id="pick" aria-label="Choose an animal"><div class="ph"><h2>Pick a rider</h2><input id="q" type="search" placeholder="Search 326 animals" autocomplete="off" aria-label="Search the cast"><button id="rand">Surprise me</button><button id="shut">Close</button></div><div class="grid" id="grid"></div></dialog>
+<script src="../seamrippers-beta/js/hoop.js?v=0.9.10" data-base="../seamrippers-beta/"></script>
+<script src="seam1b.js?v=1.1"></script>
 <script type="module">
-import * as T from './vendor/three.module.min.js';
+import * as T from './vendor/three.module.min.js?v=2';
 await SEAM1B.step(.15);
 const $=i=>document.getElementById(i),V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),mob=matchMedia('(pointer:coarse)').matches,still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const rnd=(s=>()=>(s=(s*16807)%2147483647)/2147483647)(4242);
-const SH=mob?14:26;
-const R=new T.WebGLRenderer({canvas:$('c'),antialias:true,preserveDrawingBuffer:true});
-R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=1.02;
+let hq=false;try{hq=localStorage.getItem('bev-hq')==='1'}catch{} /* potato unless High was chosen: fewer layers of fur, smaller shadows */
+const SH=hq?mob?14:26:7;
+const TESTING=location.search.includes('stop');const R=new T.WebGLRenderer({canvas:$('c'),antialias:false,preserveDrawingBuffer:TESTING,powerPreference:'high-performance'});R.debug.checkShaderErrors=TESTING;
+$('c').addEventListener('webglcontextlost',e=>{e.preventDefault();if(Box.left)return;on=false;try{localStorage.setItem('bev-hq','0')}catch{}const b=$('busy');b.innerHTML='The device ran short of graphics memory. <button>Start again</button>';b.hidden=false;b.style.zIndex=60;b.querySelector('button').onclick=()=>location.reload()});
+R.shadowMap.enabled=true;R.shadowMap.type=hq?T.PCFSoftShadowMap:T.PCFShadowMap;R.shadowMap.autoUpdate=hq;R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=1.02;
 const S=new T.Scene(),cam=new T.PerspectiveCamera(38,1,.05,600);
 S.fog=new T.Fog('#e9d3b8',60,330);
 /* ---------- shared noise ---------- */
@@ -106,7 +118,7 @@ if(v.y<0.)c=mix(c,h*.45,smoothstep(0.,-.12,v.y));gl_FragColor=vec4(c,1.);
 #include <colorspace_fragment>
 }`}));
 S.add(sky);
-const sun=new T.DirectionalLight('#ffd2a0',3.9);sun.castShadow=true;sun.shadow.mapSize.set(mob?1024:2048,mob?1024:2048);sun.shadow.bias=-.0004;sun.shadow.normalBias=.02;
+const sun=new T.DirectionalLight('#ffd2a0',3.9);sun.castShadow=true;{const q=hq?mob?1024:2048:512;sun.shadow.mapSize.set(q,q)};sun.shadow.bias=-.0004;sun.shadow.normalBias=.02;
 Object.assign(sun.shadow.camera,{left:-9,right:9,top:9,bottom:-9,near:1,far:70});S.add(sun,sun.target);
 /* ---------- materials ---------- */
 const mat=(c,o={})=>new T.MeshPhysicalMaterial({color:c,roughness:.8,...o});
@@ -285,7 +297,7 @@ function buildPark(sp,idx){
  {const hl=B.hl.map(c=>tact(c,'vec2 a=cord(vec2(u.x*46.,u.y*30.));c*=a.x*1.2*(.85+.3*fb(w*.06));float s=ink(abs(fract(u.x*8.)-.5)*8.-3.96,.03)*step(.4,fract(u.y*70.));c=mix(c,vec3(.93,.86,.68),s);hh=a.y*.12;',{uv:1})),hg=B.big&&B.big>1.6?new T.ConeGeometry(1,1.6,40,10):new T.SphereGeometry(1,60,24);
   for(let i=0;i<22;i++){const a=i/22*6.283+.1,r=140+rnd()*50,m=mesh(hg,hl[i%4],Math.cos(a)*r,H-6,Math.sin(a)*r,W);m.scale.set(46+rnd()*30,(15+rnd()*17)*(B.big||1),46+rnd()*28);m.castShadow=false}}
  const o=new T.Object3D(),c=new T.Color();
- if(B.tu){const n=mob?3000:8000,g=new T.ConeGeometry(.02,.34,5,3);g.translate(0,.17,0);const p=g.attributes.position;for(let i=0;i<p.count;i++)p.setZ(i,p.getZ(i)+p.getY(i)**2*1.5);const I=new T.InstancedMesh(g,mat('#fff',{roughness:.95,side:T.DoubleSide}),n);let cx=0,cz=0,ch=0;
+ if(B.tu){const n=hq?mob?3000:8000:1800,g=new T.ConeGeometry(.02,.34,5,3);g.translate(0,.17,0);const p=g.attributes.position;for(let i=0;i<p.count;i++)p.setZ(i,p.getZ(i)+p.getY(i)**2*1.5);const I=new T.InstancedMesh(g,mat('#fff',{roughness:.95,side:T.DoubleSide}),n);let cx=0,cz=0,ch=0;
   for(let i=0;i<n;i++){if(i%9==0){do{const q=per[rnd()*per.length|0],d=.15+rnd()**1.6*15,t=rnd();if(t<.6){cx=(rnd()<.5?-1:1)*(PX+d);cz=(rnd()*2-1)*(PZ+3)}else{cx=(rnd()*2-1)*(PX+2);cz=(rnd()<.5?-1:1)*(PZ+d)}}while(edge(cx,cz)>-.12);ch=B.tu-.03+rnd()*.08}
    o.position.set(cx+(rnd()-.5)*.13,H,cz+(rnd()-.5)*.13);if(edge(o.position.x,o.position.z)>-.06)o.position.set(cx,H,cz);o.rotation.set((rnd()-.5)*.8,rnd()*6.3,(rnd()-.5)*.8);o.scale.set(1,.55+rnd()*.9,1);o.updateMatrix();I.setMatrixAt(i,o.matrix);I.setColorAt(i,c.setHSL(ch,.55,.26+rnd()*.18))}I.receiveShadow=true;I.frustumCulled=false;W.add(I)}
  /* lost buttons and scraps of cloth */
@@ -446,7 +458,7 @@ vec3 h33(vec3 p){p=fract(p*vec3(.1031,.1030,.0973));p+=dot(p,p.yxz+33.33);return
  if(!(dot(outgoingLight,vec3(1.))<9.))outgoingLight=diffuseColor.rgb;outgoingLight=clamp(outgoingLight,0.,2.5);}
 #include <opaque_fragment>`)};m.customProgramCacheKey=()=>'mohair';return m}
 const EYE={};for(const q of[1,-1])EYE[q]=face(q*.172,.125).p;
-{const g=sewn=sculpt(),ig=new T.InstancedBufferGeometry();ig.index=g.index;for(const k in g.attributes)ig.setAttribute(k,g.attributes[k]);const n=mob?16:SH+4,a=new Float32Array(n+1);for(let i=0;i<=n;i++)a[n-i]=(i/n)**.85;ig.instanceCount=n+1;ig.setAttribute('shell',new T.InstancedBufferAttribute(a,1));
+{const g=sewn=sculpt(),ig=new T.InstancedBufferGeometry();ig.index=g.index;for(const k in g.attributes)ig.setAttribute(k,g.attributes[k]);const n=hq?mob?16:SH+4:9,a=new Float32Array(n+1);for(let i=0;i<=n;i++)a[n-i]=(i/n)**.85;ig.instanceCount=n+1;ig.setAttribute('shell',new T.InstancedBufferAttribute(a,1));
  bev.updateMatrixWorld(true);const sk=skel=new T.Skeleton(BN.map(b=>BO[b])),id=new T.Matrix4(),f=new T.SkinnedMesh(ig,mohair());f.bind(sk,id);f.frustumCulled=false;f.receiveShadow=true;rig.add(f);
  const c=new T.SkinnedMesh(g,new T.MeshBasicMaterial({colorWrite:false,depthWrite:false}));c.bind(sk,id);c.castShadow=true;c.frustumCulled=false;rig.add(c)}
 const snacks=[['Hay','Slow-dried, vintage','#3f6fa8',-.4,.2],['Cookie','For the drive home','#c8483d',.4,.2],['Pretzel','Workshop catering','#d08a1e',-.4,-.42],['Carrot','Technically a vegetable','#4d8a52',.4,-.42]];
@@ -515,7 +527,7 @@ const crowd={G:new T.Group()};function attendee(x,z,ry,a,b,scarf){
   for(const[n,q]of[['P',1],['N',-1]]){const sh=V(q*SHO[0],TY+SHO[1],SHO[2]),[k,w]=ik(sh,V(q*.5,TY-.2,.13),AL,V(q,0,-.3));limb(BO['au'+n],BO['al'+n],sh,k,w,V(q*ad.x,ad.y,ad.z))}
   rig.updateMatrixWorld(true);skel.update();const M=BN.map((_,i)=>new T.Matrix4().fromArray(skel.boneMatrices,i*16)),A=sewn.attributes,P=[],N=[],p=V(),n=V(),v=V(),w=V();for(let i=0;i<A.position.count;i++){p.set(0,0,0);n.set(0,0,0);for(let j=0;j<4;j++){const k=A.skinIndex.array[i*4+j],q=A.skinWeight.array[i*4+j];p.addScaledVector(v.fromBufferAttribute(A.position,i).applyMatrix4(M[k]),q);n.addScaledVector(w.fromBufferAttribute(A.normal,i).transformDirection(M[k]),q)}n.normalize();P.push(p.x,p.y,p.z);N.push(n.x,n.y,n.z)}
   crowd.g=[new T.Float32BufferAttribute(P,3),new T.Float32BufferAttribute(N,3)];crowd.m=mohair();const c=crowd.h=new T.Group();const hc=head.clone(true);const rm=[];hc.traverse(o=>{if(o.userData.lash)rm.push(o)});rm.forEach(o=>o.removeFromParent());hc.position.set(HC[0],HC[1],HC[2]);c.add(hc)}
- const g=new T.InstancedBufferGeometry(),n=mob?5:9,sh=new Float32Array(n+1),C=[],ca=new T.Color(a),cb=new T.Color(b),Q=sewn.attributes.color.array;g.index=sewn.index;for(let i=0;i<DY.length;i++){const c=DY[i]==1?ca:DY[i]==2?cb:null;C.push(c?c.r:Q[i*3],c?c.g:Q[i*3+1],c?c.b:Q[i*3+2])}for(let i=0;i<=n;i++)sh[n-i]=(i/n)**.85;
+ const g=new T.InstancedBufferGeometry(),n=hq?mob?5:9:3,sh=new Float32Array(n+1),C=[],ca=new T.Color(a),cb=new T.Color(b),Q=sewn.attributes.color.array;g.index=sewn.index;for(let i=0;i<DY.length;i++){const c=DY[i]==1?ca:DY[i]==2?cb:null;C.push(c?c.r:Q[i*3],c?c.g:Q[i*3+1],c?c.b:Q[i*3+2])}for(let i=0;i<=n;i++)sh[n-i]=(i/n)**.85;
  g.setAttribute('position',crowd.g[0]);g.setAttribute('normal',crowd.g[1]);g.setAttribute('color',new T.Float32BufferAttribute(C,3));for(const k of['furLen','aN'])g.setAttribute(k,sewn.attributes[k]);g.setAttribute('shell',new T.InstancedBufferAttribute(sh,1));g.instanceCount=n+1;
  const G=new T.Group();G.position.set(x,H-.02,z);G.rotation.y=ry;G.scale.setScalar(.92);crowd.G.add(G);const f=new T.Mesh(g,crowd.m);f.frustumCulled=false;f.receiveShadow=true;G.add(f);const c=new T.BufferGeometry();c.index=sewn.index;c.setAttribute('position',crowd.g[0]);const d=new T.Mesh(c,new T.MeshBasicMaterial({colorWrite:false,depthWrite:false}));d.castShadow=true;G.add(d);G.add(crowd.h.clone(true));const k=col.clone();k.material=proc(scarf,'c*=.62+.5*vn(w*120.);',{roughness:.95});k.position.y+=TY;G.add(k)}
 /* skateboard */
@@ -642,11 +654,11 @@ function camera(dt){const as=AS,far=T.MathUtils.clamp(1.42/as,1,1.75);let o,t;
  const q=r=>dt>=1?1:1-Math.exp(-dt*r);off.lerp(o,q(mode=='meet'?6:7));tgt.lerp(t,q(7));base.set(P.p.x,base.y+(P.p.y-base.y)*q(20),P.p.z);
  camP.copy(base).add(off);camT.copy(base).add(tgt);const ed=edge(camP.x,camP.z);if(auto&&mode!='meet'&&ed<2.3)camP.addScaledVector(nIn(camP.x,camP.z),2.3-ed);const need=Math.max(0,gh(camP.x,camP.z)+(edge(camP.x,camP.z)<.2?1.4:.4)-camP.y);lift+=(need-lift)*q(need>lift?16:4);camP.y=Math.max(camP.y+lift,gh(camP.x,camP.z)+.15);cam.position.copy(camP);cam.lookAt(camT)}
 /* the camera's picture, graded like the game: soft distance, a little glow, rich colour, dark corners */
-const RT=new T.WebGLRenderTarget(4,4,{type:T.HalfFloatType,samples:4,generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter,depthTexture:new T.DepthTexture(4,4,T.UnsignedIntType)});
+const RT=new T.WebGLRenderTarget(4,4,{type:T.HalfFloatType,samples:hq?4:2,generateMipmaps:true,minFilter:T.LinearMipmapLinearFilter,depthTexture:new T.DepthTexture(4,4,T.UnsignedIntType)});
 const PS=new T.Scene(),PC=new T.OrthographicCamera(-1,1,1,-1,0,1),PM=new T.ShaderMaterial({depthTest:false,depthWrite:false,uniforms:{t:{value:RT.texture},d:{value:RT.depthTexture},r:{value:new T.Vector2()},f:{value:5},fh:{value:1},vo:{value:new T.Vector4(0,0,1,1)},nf:{value:new T.Vector2(.05,600)}},vertexShader:'varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}',
 fragmentShader:`varying vec2 v;uniform sampler2D t,d;uniform vec2 r,nf;uniform float f,fh;uniform vec4 vo;float z(vec2 u){float q=texture2D(d,u).x*2.-1.;return 2.*nf.x*nf.y/(nf.y+nf.x-q*(nf.y-nf.x));}
 float co(float q){return clamp((q-f-3.)/(q+6.)*1.25,0.,1.);}
-void main(){vec2 px=1.6/r;float z0=min(z(v),min(min(z(v+px),z(v-px)),min(z(v+vec2(px.x,-px.y)),z(v+vec2(-px.x,px.y))))),c0=co(z0),R=c0*fh*.0085;vec3 c=texture2D(t,v).rgb;if(R>.8){vec3 s=c;float n=1.;for(int i=0;i<${mob?12:26};i++){float k=(float(i)+.5)/${mob?12:26}.,a=float(i)*2.39996;vec2 o=v+vec2(cos(a),sin(a))*sqrt(k)*R/r;float w=co(z(o))>c0*.45?1.:.0;vec3 q=min(textureLod(t,o,log2(max(1.,R*.32))).rgb,vec3(6.));w*=1.+dot(q,vec3(.25));s+=q*w;n+=w;}c=s/n;}
+void main(){vec2 px=1.6/r;float z0=min(z(v),min(min(z(v+px),z(v-px)),min(z(v+vec2(px.x,-px.y)),z(v+vec2(-px.x,px.y))))),c0=co(z0),R=c0*fh*.0085;vec3 c=texture2D(t,v).rgb;if(R>.8){vec3 s=c;float n=1.;for(int i=0;i<${hq?mob?12:26:7};i++){float k=(float(i)+.5)/${hq?mob?12:26:7}.,a=float(i)*2.39996;vec2 o=v+vec2(cos(a),sin(a))*sqrt(k)*R/r;float w=co(z(o))>c0*.45?1.:.0;vec3 q=min(textureLod(t,o,log2(max(1.,R*.32))).rgb,vec3(6.));w*=1.+dot(q,vec3(.25));s+=q*w;n+=w;}c=s/n;}
  vec3 b=max(textureLod(t,v,4.5).rgb-.9,0.)*.5+max(textureLod(t,v,6.).rgb-.8,0.)*.5;c+=min(b,vec3(1.2))*.32;
  float l=dot(c,vec3(.3,.59,.11));c=max(mix(vec3(l),c,1.16),0.);c*=mix(vec3(.9,.95,1.08),vec3(1.05,1.,.94),smoothstep(0.,.5,l));vec2 q=vo.xy+v*vo.zw-.5;c*=1.-dot(q,q)*.95;gl_FragColor=vec4(c,1.);
 #include <tonemapping_fragment>
@@ -654,9 +666,10 @@ void main(){vec2 px=1.6/r;float z0=min(z(v),min(min(z(v+px),z(v-px)),min(z(v+vec
 }`});PS.add(new T.Mesh(new T.PlaneGeometry(2,2),PM));
 let BIGH=0;const tile=(W,H0,x,y,w,h)=>{BIGH=H0;cam.setViewOffset(W,H0,x,y,w,h);PM.uniforms.vo.value.set(x/W,1-(y+h)/H0,w/W,h/H0);draw()};
 function draw(){const s=R.getDrawingBufferSize(new T.Vector2());if(RT.width!=s.x||RT.height!=s.y)RT.setSize(s.x,s.y);PM.uniforms.r.value.copy(s);PM.uniforms.fh.value=BIGH||s.y;PM.uniforms.f.value=cam.position.distanceTo(P.p);R.setRenderTarget(RT);R.render(S,cam);R.setRenderTarget(null);R.render(PS,PC)}
-let hq=false;try{hq=localStorage.getItem('bev-hq')==='1'}catch{}const picR=h=>hq?Math.min(devicePixelRatio,2):Math.min(1,devicePixelRatio,360/h);let pr=1;let slow=0,AS=1;function size(){const c=$('c'),w=c.clientWidth||innerWidth,h=c.clientHeight||innerHeight;AS=w/h;if(!hq||!pr)pr=picR(h);R.setPixelRatio(pr);R.setSize(w,h,false);cam.aspect=AS;cam.updateProjectionMatrix()}
-function small(v){document.body.classList.toggle('sm',v);$('small').setAttribute('aria-pressed',v);try{localStorage.setItem('bev-small2',v?1:'0')}catch{}pr=0;slow=0;size()}addEventListener('resize',size);{let v=true;try{v=localStorage.getItem('bev-small2')!=='0'}catch{}document.body.classList.toggle('sm',v);$('small').setAttribute('aria-pressed',v);pr=0;size()}const sharp=()=>{$('sharp').textContent=hq?'Picture: High':'Picture: Potato'};sharp();$('sharp').onclick=()=>{hq=!hq;try{localStorage.setItem('bev-hq',hq?1:'0')}catch{}pr=0;slow=0;size();sharp()};$('small').onclick=()=>small(!document.body.classList.contains('sm'));
-let last=0,on=true;function loop(t){if(!on)return;requestAnimationFrame(loop);const raw=(t-last)/1000;last=t;const dt=Math.min(.04,raw);if(raw>.03&&raw<1&&++slow>45&&pr>.7){pr=Math.max(.7,pr*.8);slow=0;size()}else if(raw<.02)slow=Math.max(0,slow-1);
+const picR=h=>hq?Math.min(devicePixelRatio,2):Math.min(1,devicePixelRatio,(Box.on?224:320)/h);let pr=1;let slow=0,AS=1;function size(){const c=$('c'),w=c.clientWidth||innerWidth,h=c.clientHeight||innerHeight;AS=w/h;if(!hq||!pr)pr=picR(h);R.setPixelRatio(pr);R.setSize(w,h,false);cam.aspect=AS;cam.updateProjectionMatrix()}
+const looks=()=>{document.body.classList.toggle('sm',Box.third&&!Box.on);$('small').setAttribute('aria-pressed',Box.third)};function small(v){Box.set(v)}addEventListener('resize',()=>{looks();pr=0;slow=0;size()});looks();pr=0;size();$('sharp').textContent=hq?'Picture: High':'Picture: Potato';$('sharp').onclick=()=>{try{localStorage.setItem('bev-hq',hq?'0':'1')}catch{}location.reload()};$('small').onclick=()=>small(!Box.third);
+/* play as smoothly as the screen allows, show the demo a little more calmly, and hardly draw at all behind the cast list */
+let last=0,on=true,due=0,odd=0;function loop(t){if(!on)return;requestAnimationFrame(loop);const gap=$('pick').open?500:mode=='skate'?12.8:hq?16:33;if(t<due-1)return;due=Math.max(due+gap,t);if(!hq&&(odd^=1))R.shadowMap.needsUpdate=true;const raw=(t-last)/1000;last=t;const dt=Math.min(.04,raw);if(mode=='skate'&&raw>.03&&raw<1&&++slow>45&&pr>.7){pr=Math.max(.7,pr*.8);slow=0;size()}else if(raw<.02)slow=Math.max(0,slow-1);
  tick(dt);draw()}
 function tick(d){const dt=mode=='demo'&&P.air?d*(P.q?.7:.5):d;if(mode=='demo')direct(dt);for(let i=0;i<3;i++)step(dt/3);pose(dt);camera(dt);if(DUST){const u=DUST.material.uniforms;u.t.value+=dt;u.o.value.copy(P.p);u.h.value=R.domElement.height}}
 /* stills: freeze a hero pose and render any tile of a huge frame */

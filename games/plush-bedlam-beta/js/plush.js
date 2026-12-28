@@ -84,7 +84,7 @@ function dressUp(l,u){const C=(k,c)=>u[k].value.set(c||'#17171a'),bare=l.nude;co
 const EARD={elephant:{x:.26,y:-.03,z:0,k:120},mammoth:{x:.26,y:-.03,z:0,k:120},dog:{x:.06,y:-.30,z:0,k:110},lop:{x:.06,y:-.34,z:0,k:100},rabbit:{x:.03,y:.42,z:0,k:130},'@waffles':{x:.06,y:-.30,z:0,k:110},'@clover':{x:.06,y:-.34,z:0,k:100},'@tuba':{x:.26,y:-.03,z:0,k:120},'@moth':{x:.12,y:.22,z:.04,k:150}};
 /* ---------- one toy in the world ---------- */
 class Body{
- static part(op,l,q){const p=toyOf(l),k=JSON.stringify(p)+l.h+'|'+q,M=Forge.C||=new Map();let r=M.get(k);if(r){M.delete(k);M.set(k,r);return r}r=Forge.run('toy',p,q);M.set(k,r);r.then(()=>r.ok=1,()=>M.delete(k));if(M.size>(View.mobile?10:28))M.delete(M.keys().next().value);return r}
+ static part(op,l,q){const p=toyOf(l),k=JSON.stringify(p)+l.h+'|'+q,M=Forge.C||=new Map();let r=M.get(k);if(r){M.delete(k);M.set(k,r);return r}r=Forge.run('toy',p,q);M.set(k,r);r.then(()=>r.ok=1,()=>M.delete(k));if(M.size>(View.lite?10:28))M.delete(M.keys().next().value);return r}
  static coat(){return false}
  /* asks the helpers for a body that will be wanted soon; make() picks the finished work up */
  static ahead(l,q=1){if(Forge.ws.length&&(navigator.hardwareConcurrency||2)>3)Body.part('toy',l,q)}
@@ -96,7 +96,7 @@ class Body{
   /* bodies share their shapes: the arrays belong to the sculpt, the buffers to this one */
   const B=r.body,A=(a,n,N=THREE.BufferAttribute)=>new N(a,n),big=B.big||(B.big=scaleTo(B.pos,S)),g=new THREE.InstancedBufferGeometry(),zn=B.zn||(B.zn=(()=>{const o=new Uint8Array(B.zone.length*3);B.zone.forEach((z,i)=>{if(z)o[i*3+(z===1?0:z===2?1:2)]=255});return o})());
   g.setAttribute('position',A(big,3));g.setAttribute('normal',A(B.nor,3));g.setAttribute('color',A(B.col,3));g.setAttribute('furLen',A(B.fur,1));g.setAttribute('zn',new THREE.BufferAttribute(zn,3,true));g.setAttribute('skinIndex',A(B.si,4));g.setAttribute('skinWeight',A(B.sw,4));g.setIndex(A(B.idx,1));this.ig=g;
-  this.mat=furMaterial(this.u);this.mesh=this.add(g,this.mat,0);this.shells(plain?5:View.mobile?8:16);
+  this.mat=furMaterial(this.u);this.mesh=this.add(g,this.mat,0);this.shells(plain?5:View.lite?8:16);
   if(!plain){const sh=new THREE.BufferGeometry();for(const k of['position','normal','skinIndex','skinWeight'])sh.setAttribute(k,g.attributes[k]);sh.setIndex(g.index);this.sh=this.add(sh,shadowOnly(),1);this.sh.receiveShadow=false;this.shG=sh}
   const bm=this.bm=bitsMaterial(this.u);this.trim=this.add(bitGeo(r.trim,S),bm,1);this.eye={};for(const k of['open','shut','dizzy','shout']){const m=this.eye[k]=this.add(bitGeo(r.eyes[k],S),bm,0);m.visible=k==='open'}
   if(r.badge&&!plain){const b=r.badge,G=new THREE.BufferGeometry(),n=b.pos.length/3,bi=BI[l.logoAt==='thigh'?'hips':'chest'],si=new Uint16Array(n*4),sw=new Float32Array(n*4);for(let i=0;i<n;i++){si[i*4]=bi;sw[i*4]=1}G.setAttribute('position',A(b.big||(b.big=scaleTo(b.pos,S)),3));G.setAttribute('normal',A(b.nor,3));G.setAttribute('uv',A(b.uv,2));G.setAttribute('skinIndex',A(si,4));G.setAttribute('skinWeight',A(sw,4));G.setIndex(A(b.idx,1));const t=badgeTex(l);this.badge=this.add(G,new THREE.MeshStandardMaterial({map:t,roughness:.9,alphaTest:.5,side:THREE.DoubleSide}),0);this.badge.material.userData.t=t}
@@ -107,7 +107,7 @@ class Body{
  shells(n){n=Math.round(n);if(n===this.nS)return;this.nS=n;this.ig.instanceCount=n+1;this.u.uN.value=n}
  wear(v){if(this.over)this.over.visible=!!v;this.worn=!!v}
  face(n){this.want=n}
- tick(dt){const f=this.fx,u=this.u,r=this.rig;if(!this.plain&&r.ok&&View.C){/* fewer hairs far away, or when the ring is full */const n=Game&&Game.ws?Game.ws.length:1,C=View.C,p=r.pos[2],d=Math.max(.6,Math.hypot(p.x-C.position.x,p.y-C.position.y,p.z-C.position.z)),px=(View.H||innerHeight)*this.s/(d*Math.tan(C.fov*Math.PI/360)*2),mx=View.mobile?Math.max(3,(View.droid?(n>4?4:n>2?5:7):(n>4?6:n>2?9:12))-View.low*1.5):(n>6?10:n>4?14:n>2?20:26);this.shells(clamp(px/26,Math.min(4,mx),mx))}
+ tick(dt){const f=this.fx,u=this.u,r=this.rig;if(!this.plain&&r.ok&&View.C){/* fewer hairs far away, or when the ring is full */const n=Game&&Game.ws?Game.ws.length:1,C=View.C,p=r.pos[2],d=Math.max(.6,Math.hypot(p.x-C.position.x,p.y-C.position.y,p.z-C.position.z)),px=(View.H||innerHeight)*this.s/(d*Math.tan(C.fov*Math.PI/360)*2),mx=View.lite?Math.max(3,((View.droid||View.potato)?(n>4?4:n>2?5:7):(n>4?6:n>2?9:12))-View.low*1.5):(n>6?10:n>4?14:n>2?20:26);this.shells(clamp(px/26,Math.min(4,mx),mx))}
   if(r.ok&&dt>0){const v=r.mo.vP;u.uBend.value.lerp(MT.set(-v.x*.10,-v.y*.07,-v.z*.10).clampLength(0,.75),Math.min(1,dt*9))}
   f.bl-=dt;let e=this.want==='out'?'dizzy':this.want==='hurt'?'shut':'open';if(e==='open'&&f.bl<0){e='shut';if(f.bl<-.12)f.bl=1.4+Math.random()*3.6}for(const k of['open','shut','dizzy'])this.eye[k].visible=k===e;
   let j=this.want==='shout'?1:this.want==='out'?.6:0;if(f.talk>0){f.talk-=dt;f.tp=(f.tp||0)+dt*13;j=Math.sin(f.tp)*Math.sin(f.tp*.37+1)>-.1?1:0}this.eye.shout.visible=j>.3;f.jaw=j}

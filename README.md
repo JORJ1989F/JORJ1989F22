@@ -18,9 +18,16 @@ Games 1 to 8 have 338 riders: the first crew of 12, and 326 more from house cats
 
 To add an animal, add a line to both lists, at the end of its group.
 
-## The one-third view
+## The one-third view and Potato
 
-**Options, Picture while playing** can show the game on one third of the screen, centered in the page. Only a third as much is drawn, so it runs faster: 1.8 to 2.6 times as many frames in tests on a computer with no graphics card. Menus stay full size. The wrestling game has the same choice in its own options, and Seamrippers 1B has a Small view button.
+All ten games start on a third of the page, centered, on their lightest settings. That covers the title, loading, menus and play. **Options, Size on the page** switches to the full page, and the choice holds for all ten. Resolution and Effects start on Potato; raise them there. In Seamrippers 1B the Small view and Picture buttons do the same, and the wrestling game has both in its own options. On a phone the menus stay full size so they can be pressed, and only the play shrinks.
+
+What makes it quick (`js/box.js`, `js/lean.js`, `js/render.js`, and the frame loop in `js/game.js`):
+
+- Shaders are kept once built. three.js used to throw them away and build the same ones again on every level and every rider (`vendor/three.module.min.js`, `releaseProgram`).
+- The title builds nothing in 3D. Menus are drawn 20 times a second on Potato, and a paused game once a second.
+- Potato riders have fewer layers of fur on a simpler body, and only riders cast shadows.
+- If the graphics chip gives out, the game comes back on its lightest settings.
 
 ## Seamrippers 1B
 

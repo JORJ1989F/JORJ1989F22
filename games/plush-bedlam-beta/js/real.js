@@ -37,7 +37,7 @@ const SURF={asphalt:[2.4,1,0,[.100,.101,.092]],
 const MDLS={},MDL=(k,h,b)=>{MDLS[k]=[h,b]};
 const Real={on:1,T:{},wait:new Set(),
  px(r,g,b,a=255){const t=new THREE.DataTexture(new Uint8Array([r,g,b,a]),1,1);t.needsUpdate=true;return t},
- img(url,srgb,ph){const u={value:ph};const p=new Promise(ok=>{const i=new Image();i.onload=()=>{const t=new THREE.Texture(i);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=View.mobile?2:8;t.colorSpace=srgb?THREE.SRGBColorSpace:THREE.NoColorSpace;t.needsUpdate=true;u.value=t;ok()};i.onerror=()=>ok();i.src=url});this.wait.add(p);p.then(()=>this.wait.delete(p));return u},
+ img(url,srgb,ph){const u={value:ph};const p=new Promise(ok=>{const i=new Image();i.onload=()=>{const t=new THREE.Texture(i);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=View.lite?2:8;t.colorSpace=srgb?THREE.SRGBColorSpace:THREE.NoColorSpace;t.needsUpdate=true;u.value=t;ok()};i.onerror=()=>ok();i.src=url});this.wait.add(p);p.then(()=>this.wait.delete(p));return u},
  set(n){return this.T[n]||=(()=>{this.n0||=this.px(128,128,255);this.g0||=this.px(170,170,170);return{c:this.img('tx/'+n+'_c.webp',1,this.g0),n:this.img('tx/'+n+'_n.webp',0,this.n0),r:this.img('tx/'+n+'_r.webp',0,this.g0)}})()},
  get W(){return this._w||=this.img('tx/wear.webp',0,this.px(128,128,128))},
  /* everything a venue asked for is on the card before the bell */
@@ -121,7 +121,7 @@ uniform sampler2D rC,rN,rR,rW;uniform vec4 rS,rX;uniform float rL;uniform vec3 r
 /* small moving fires borrow from two lights that are always there, so nothing has to be rebuilt when one turns up mid-match */
 const VL=(c,i,d,k)=>{const o=new THREE.Object3D();o.vl={c:new THREE.Color(c),i,d,k};(World.vls||(World.vls=[])).push(o);return o};
 Object.assign(Real,{
- pool(){const n=View.mobile?1:2;World.pl=[];for(let i=0;i<n;i++){const l=new THREE.PointLight('#ff7a2a',0,6,1.7);l.position.set(0,-9,0);World.g.add(l);World.pl.push(l)}
+ pool(){const n=View.lite?1:2;World.pl=[];for(let i=0;i<n;i++){const l=new THREE.PointLight('#ff7a2a',0,6,1.7);l.position.set(0,-9,0);World.g.add(l);World.pl.push(l)}
   /* round the number of lights up, so different rooms share the same compiled shaders */
   let p=0,s=0;World.g.traverse(o=>{if(o.isPointLight)p++;else if(o.isSpotLight)s++});const up=(n,L)=>L.find(q=>q>=n)??n;for(let i=up(p,[3,6,9,12]);p<i;p++){const l=new THREE.PointLight('#000',0,.1);l.position.y=-50;World.g.add(l)}for(let i=up(s,[2,4,7,9]);s<i;s++){const l=new THREE.SpotLight('#000',0,.1,.1);l.position.y=-50;World.g.add(l)}},
  glow(){const P=World.pl,V=World.vls;if(!P||!V)return;const c=Game.cam,L=[];for(const o of V){let q=o,on=o.visible;while(on&&q.parent){q=q.parent;on=q.visible}if(!on||q!==View.S)continue;o.getWorldPosition(T1);L.push([Math.hypot(T1.x-c.tx,T1.z-c.tz),T1.x,T1.y,T1.z,o.vl])}L.sort((a,b)=>a[0]-b[0]);P.forEach((l,i)=>{const q=L[i];if(!q){l.intensity=0;return}l.position.set(q[1],q[2],q[3]);l.color.copy(q[4].c);l.distance=q[4].d;l.decay=q[4].k;l.intensity=q[4].i*(.8+.2*Math.sin(World.t*17+i*2)+.15*Math.random())});if(V.length>60)World.vls=V.filter(o=>{let q=o;while(q.parent)q=q.parent;return q===View.S})},
