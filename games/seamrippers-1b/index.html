@@ -63,14 +63,15 @@ dialog{border:0;padding:0;background:#24447a;color:var(--milk);width:min(1100px,
 body.sm canvas{width:57.7vw;height:57.7vh;left:21.15vw;top:21.15vh;border-radius:18px;outline:3px dashed #fff1d0;outline-offset:7px}body.sm #box::after,body.dm.sm #box::before{display:none}
 @media(max-aspect-ratio:1/1){body.sm canvas{width:92vw;height:36.2vh;left:4vw;top:27vh}}
 @container (max-height:480px) and (orientation:landscape){h1{font-size:24px}button{min-height:36px;font-size:15px;padding:0 14px}.step{top:92px}.step button{min-height:32px}.demo h2{font-size:28px}.demo p{margin:2px 0 8px;font-size:16px}.score{font-size:30px}.card{padding:14px;max-height:62cqh;width:330px}.top p{font-size:14px}}
+.step select{width:auto;min-height:38px;border:0;border-radius:999px;padding:0 10px;background:#fff8ecd9;font:700 16px Figtree,sans-serif;cursor:pointer}@container (max-height:480px) and (orientation:landscape){.step select{min-height:32px;font-size:15px}}
 </style>
 <link rel="stylesheet" href="seam1b.css?v=1.1"></head><body>
-<script src="../seamrippers-beta/js/box.js?v=0.9.10"></script>
+<script src="../seamrippers-beta/js/box.js?v=0.9.11"></script>
 <div id="box">
 <canvas id="c" aria-label="3D skate level with a plush cow skateboarding"></canvas>
 <div class="top"><b class="game">Seamrippers <i>1B</i></b><h1 id="who">Field Expert Bev</h1><p id="hint">Arrows steer, Space to ollie, then J flip, K grab, L grind</p></div>
 <div class="tabs"><button id="castb" aria-haspopup="dialog">Cast</button><button id="demo" aria-pressed="true">Demo</button><button id="skate" aria-pressed="false">Play</button><button id="meet" aria-pressed="false">Meet</button></div>
-<div class="step"><button id="prev" aria-label="Previous animal">‹</button><button id="next" aria-label="Next animal">›</button><button id="small" aria-pressed="false">Small view</button><button id="sharp">Picture: Potato</button><button id="games">Change game</button></div>
+<div class="step"><button id="prev" aria-label="Previous animal">‹</button><button id="next" aria-label="Next animal">›</button><button id="small" aria-pressed="false">Small view</button><select id="res" aria-label="Resolution"><option value="8k">8K</option><option value="4k">4K</option><option value="1080">1080p</option><option value="720">720p</option><option value="potato">Potato</option></select><button id="sharp">Effects: Potato</button><button id="games">Change game</button></div>
 <div class="hud" id="hud"><div class="trick" id="trick" aria-live="polite"></div><div class="score" id="score">0</div></div>
 <div class="demo" id="reelbox" hidden><h2 id="mv"></h2><p id="how"></p><div class="reel" id="reel"></div></div>
 <div class="steer" id="steer"><button data-k="ArrowLeft">Left</button><button data-k="ArrowRight">Right</button></div>
@@ -84,7 +85,7 @@ body.sm canvas{width:57.7vw;height:57.7vh;left:21.15vw;top:21.15vh;border-radius
 <div id="busy" role="status" hidden></div>
 </div>
 <dialog id="pick" aria-label="Choose an animal"><div class="ph"><h2>Pick a rider</h2><input id="q" type="search" placeholder="Search 326 animals" autocomplete="off" aria-label="Search the cast"><button id="rand">Surprise me</button><button id="shut">Close</button></div><div class="grid" id="grid"></div></dialog>
-<script src="../seamrippers-beta/js/hoop.js?v=0.9.10" data-base="../seamrippers-beta/"></script>
+<script src="../seamrippers-beta/js/hoop.js?v=0.9.11" data-base="../seamrippers-beta/"></script>
 <script src="seam1b.js?v=1.1"></script>
 <script type="module">
 import * as T from './vendor/three.module.min.js?v=2';
@@ -94,7 +95,7 @@ const rnd=(s=>()=>(s=(s*16807)%2147483647)/2147483647)(4242);
 let hq=false;try{hq=localStorage.getItem('bev-hq')==='1'}catch{} /* potato unless High was chosen: fewer layers of fur, smaller shadows */
 const SH=hq?mob?14:26:7;
 const TESTING=location.search.includes('stop');const R=new T.WebGLRenderer({canvas:$('c'),antialias:false,preserveDrawingBuffer:TESTING,powerPreference:'high-performance'});R.debug.checkShaderErrors=TESTING;
-$('c').addEventListener('webglcontextlost',e=>{e.preventDefault();if(Box.left)return;on=false;try{localStorage.setItem('bev-hq','0')}catch{}const b=$('busy');b.innerHTML='The device ran short of graphics memory. <button>Start again</button>';b.hidden=false;b.style.zIndex=60;b.querySelector('button').onclick=()=>location.reload()});
+$('c').addEventListener('webglcontextlost',e=>{e.preventDefault();if(Box.left)return;on=false;try{localStorage.setItem('bev-hq','0');localStorage.setItem('bev-res','potato')}catch{}const b=$('busy');b.innerHTML='The device ran short of graphics memory. <button>Start again</button>';b.hidden=false;b.style.zIndex=60;b.querySelector('button').onclick=()=>location.reload()});
 R.shadowMap.enabled=true;R.shadowMap.type=hq?T.PCFSoftShadowMap:T.PCFShadowMap;R.shadowMap.autoUpdate=hq;R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=1.02;
 const S=new T.Scene(),cam=new T.PerspectiveCamera(38,1,.05,600);
 S.fog=new T.Fog('#e9d3b8',60,330);
@@ -666,10 +667,14 @@ void main(){vec2 px=1.6/r;float z0=min(z(v),min(min(z(v+px),z(v-px)),min(z(v+vec
 }`});PS.add(new T.Mesh(new T.PlaneGeometry(2,2),PM));
 let BIGH=0;const tile=(W,H0,x,y,w,h)=>{BIGH=H0;cam.setViewOffset(W,H0,x,y,w,h);PM.uniforms.vo.value.set(x/W,1-(y+h)/H0,w/W,h/H0);draw()};
 function draw(){const s=R.getDrawingBufferSize(new T.Vector2());if(RT.width!=s.x||RT.height!=s.y)RT.setSize(s.x,s.y);PM.uniforms.r.value.copy(s);PM.uniforms.fh.value=BIGH||s.y;PM.uniforms.f.value=cam.position.distanceTo(P.p);R.setRenderTarget(RT);R.render(S,cam);R.setRenderTarget(null);R.render(PS,PC)}
-const picR=h=>hq?Math.min(devicePixelRatio,2):Math.min(1,devicePixelRatio,(Box.on?224:320)/h);let pr=1;let slow=0,AS=1;function size(){const c=$('c'),w=c.clientWidth||innerWidth,h=c.clientHeight||innerHeight;AS=w/h;if(!hq||!pr)pr=picR(h);R.setPixelRatio(pr);R.setSize(w,h,false);cam.aspect=AS;cam.updateProjectionMatrix()}
-const looks=()=>{document.body.classList.toggle('sm',Box.third&&!Box.on);$('small').setAttribute('aria-pressed',Box.third)};function small(v){Box.set(v)}addEventListener('resize',()=>{looks();pr=0;slow=0;size()});looks();pr=0;size();$('sharp').textContent=hq?'Picture: High':'Picture: Potato';$('sharp').onclick=()=>{try{localStorage.setItem('bev-hq',hq?'0':'1')}catch{}location.reload()};$('small').onclick=()=>small(!Box.third);
+/* cut: how far the picture has been turned down to keep up with this device */
+let res='4k',cut=1;try{res=localStorage.getItem('bev-res')||'4k'}catch{}const LINES={'8k':4320,'4k':2160,1080:1080,720:720};if(!LINES[res])res='potato';const MAXT=R.capabilities.maxTextureSize;
+const picR=(w,h)=>Math.min(res=='potato'?(Box.on?224:320)/h:LINES[res]*(Box.third?Math.sqrt(1/3):1)*cut/h,MAXT/w,MAXT/h);let pr=1;let slow=0,fine=0,ups=0,AS=1;function size(){const c=$('c'),w=c.clientWidth||innerWidth,h=c.clientHeight||innerHeight;AS=w/h;pr=picR(w,h);R.setPixelRatio(pr);R.setSize(w,h,false);cam.aspect=AS;cam.updateProjectionMatrix()}
+const looks=()=>{document.body.classList.toggle('sm',Box.third&&!Box.on);$('small').setAttribute('aria-pressed',Box.third)};function small(v){Box.set(v)}addEventListener('resize',()=>{looks();pr=0;slow=0;size()});looks();pr=0;size();$('sharp').textContent=hq?'Effects: High':'Effects: Potato';$('res').value=res;$('res').onchange=e=>{res=e.target.value;cut=1;ups=0;try{localStorage.setItem('bev-res',res)}catch{}size();e.target.blur()};$('sharp').onclick=()=>{try{localStorage.setItem('bev-hq',hq?'0':'1')}catch{}location.reload()};$('small').onclick=()=>small(!Box.third);
 /* play as smoothly as the screen allows, show the demo a little more calmly, and hardly draw at all behind the cast list */
-let last=0,on=true,due=0,odd=0;function loop(t){if(!on)return;requestAnimationFrame(loop);const gap=$('pick').open?500:mode=='skate'?12.8:hq?16:33;if(t<due-1)return;due=Math.max(due+gap,t);if(!hq&&(odd^=1))R.shadowMap.needsUpdate=true;const raw=(t-last)/1000;last=t;const dt=Math.min(.04,raw);if(mode=='skate'&&raw>.03&&raw<1&&++slow>45&&pr>.7){pr=Math.max(.7,pr*.8);slow=0;size()}else if(raw<.02)slow=Math.max(0,slow-1);
+let last=0,on=true,due=0,odd=0;function loop(t){if(!on)return;requestAnimationFrame(loop);const gap=$('pick').open?500:mode=='skate'?12.8:hq?16:33;if(t<due-1)return;due=Math.max(due+gap,t);if(!hq&&(odd^=1))R.shadowMap.needsUpdate=true;const raw=(t-last)/1000;last=t;const dt=Math.min(.04,raw);
+ /* too slow for a while: a smaller picture. Quick again for a good while: a little of it back, twice at most */
+ if(res!='potato'&&!$('pick').open&&raw<3){const g=Math.max(gap,16.7)/1000;if(raw>g*1.6){fine=0;slow+=raw>g*4?5:1;if(slow>24&&LINES[res]*cut>400){cut=Math.max(380/LINES[res],cut*(raw>g*4?.5:.75));slow=0;size()}}else{slow=Math.max(0,slow-1);if(cut<1&&ups<2&&++fine>400){fine=0;ups++;cut=Math.min(1,cut/.75);size()}}}
  tick(dt);draw()}
 function tick(d){const dt=mode=='demo'&&P.air?d*(P.q?.7:.5):d;if(mode=='demo')direct(dt);for(let i=0;i<3;i++)step(dt/3);pose(dt);camera(dt);if(DUST){const u=DUST.material.uniforms;u.t.value+=dt;u.o.value.copy(P.p);u.h.value=R.domElement.height}}
 /* stills: freeze a hero pose and render any tile of a huge frame */

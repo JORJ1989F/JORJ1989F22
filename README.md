@@ -20,13 +20,14 @@ To add an animal, add a line to both lists, at the end of its group.
 
 ## The one-third view and Potato
 
-All ten games start on a third of the page, centered, on their lightest settings. That covers the title, loading, menus and play. **Options, Size on the page** switches to the full page, and the choice holds for all ten. Resolution and Effects start on Potato; raise them there. In Seamrippers 1B the Small view and Picture buttons do the same, and the wrestling game has both in its own options. On a phone the menus stay full size so they can be pressed, and only the play shrinks.
+All ten games start small and centered: a third of the page, or a quarter for Plush Bedlam '99. That covers the title, loading, menus and play. **Options, Size on the page** switches to the full page, and the choice holds for all ten. Resolution starts on 4K and goes up to 8K. In the one-third view 4K means a third of a 4K picture, which is every dot a 4K screen has there. If a device cannot keep up, the picture is eased down by itself, never below Potato. Effects start on Potato; raise them there. Seamrippers 1B has the same choices as buttons, and the wrestling game has them in its own options. On a phone the menus stay full size so they can be pressed, and only the play shrinks.
 
 What makes it quick (`js/box.js`, `js/lean.js`, `js/render.js`, and the frame loop in `js/game.js`):
 
 - Shaders are kept once built. three.js used to throw them away and build the same ones again on every level and every rider (`vendor/three.module.min.js`, `releaseProgram`).
 - The title builds nothing in 3D. Menus are drawn 20 times a second on Potato, and a paused game once a second.
 - Potato riders have fewer layers of fur on a simpler body, and only riders cast shadows.
+- In the wrestling game the scenery that stands still is drawn as a few big pieces, two lamps do the work of ten, and the wrestlers have simpler bodies (`plush-bedlam-beta/js/batch.js`).
 - If the graphics chip gives out, the game comes back on its lightest settings.
 
 ## Seamrippers 1B
