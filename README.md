@@ -1,10 +1,11 @@
 # JORJ1989F22
 
+## December 30, 2026: one copy of each game
+
+Seamrippers Beta, Seamrippers 1B and Plush Bedlam &#39;99 Beta were removed from this repo because they were older copies. The newest builds (build 13, from JORJ1989F39) are in [JORJ1989F10](https://github.com/JORJ1989F/JORJ1989F10), and the library opens them from there.
+
 | Game | Play |
 | --- | --- |
-| Seamrippers Beta | [games/seamrippers-beta](https://jorj1989f.github.io/JORJ1989F22/games/seamrippers-beta/) |
-| Seamrippers 1B | [games/seamrippers-1b](https://jorj1989f.github.io/JORJ1989F22/games/seamrippers-1b/) |
-| Plush Bedlam '99 Beta | [games/plush-bedlam-beta](https://jorj1989f.github.io/JORJ1989F22/games/plush-bedlam-beta/) |
 
 Seamrippers Beta is a remaster in progress of Seamrippers, with ten plush games on one title screen. Two have pages of their own and open from there: Seamrippers 1B, and Plush Bedlam '99 Beta, the wrestling game. The originals are unchanged in JORJ1989F07.
 
